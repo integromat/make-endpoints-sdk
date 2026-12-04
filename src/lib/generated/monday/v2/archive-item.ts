@@ -1,9 +1,27 @@
 // Generated file. Do not edit by hand.
 import type { EndpointFunctionThis, EndpointResult } from '../../../shared.ts';
 
-export type ArchiveItemInput = Record<string, never>;
+export type ArchiveItemInput = {
+	/**
+	 * The unique identifier of the item or subitem to archive.
+	 */
+	item_id: string;
+};
 
-export type ArchiveItemOutput = Record<string, never>;
+export type ArchiveItemOutput = {
+	/**
+	 * The archived item's unique identifier.
+	 */
+	id?: string;
+	/**
+	 * The archived item's name.
+	 */
+	name?: string;
+	/**
+	 * The item's state after the operation (`archived`).
+	 */
+	state?: string;
+};
 
 /**
  * Archive an item

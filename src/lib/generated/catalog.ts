@@ -16,6 +16,7 @@ import { endpoints as dropboxEndpoints } from './dropbox/_catalog.ts';
 import { endpoints as facebookMessengerEndpoints } from './facebook-messenger/_catalog.ts';
 import { endpoints as facebookPagesEndpoints } from './facebook-pages/_catalog.ts';
 import { endpoints as githubEndpoints } from './github/_catalog.ts';
+import { endpoints as googleAdsCampaignManagementEndpoints } from './google-ads-campaign-management/_catalog.ts';
 import { endpoints as googleAdsCustomerMatchEndpoints } from './google-ads-customer-match/_catalog.ts';
 import { endpoints as googleAdsReportsEndpoints } from './google-ads-reports/_catalog.ts';
 import { endpoints as googleBigqueryEndpoints } from './google-bigquery/_catalog.ts';
@@ -89,6 +90,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		facebookMessenger: facebookMessengerEndpoints(endpointCaller),
 		facebookPages: facebookPagesEndpoints(endpointCaller),
 		github: githubEndpoints(endpointCaller),
+		googleAdsCampaignManagement: googleAdsCampaignManagementEndpoints(endpointCaller),
 		googleAdsCustomerMatch: googleAdsCustomerMatchEndpoints(endpointCaller),
 		googleAdsReports: googleAdsReportsEndpoints(endpointCaller),
 		googleBigquery: googleBigqueryEndpoints(endpointCaller),

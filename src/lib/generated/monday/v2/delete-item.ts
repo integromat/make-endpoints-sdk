@@ -1,9 +1,27 @@
 // Generated file. Do not edit by hand.
 import type { EndpointFunctionThis, EndpointResult } from '../../../shared.ts';
 
-export type DeleteItemInput = Record<string, never>;
+export type DeleteItemInput = {
+	/**
+	 * The unique identifier of the item or subitem to delete.
+	 */
+	item_id: string;
+};
 
-export type DeleteItemOutput = Record<string, never>;
+export type DeleteItemOutput = {
+	/**
+	 * The deleted item's unique identifier.
+	 */
+	id?: string;
+	/**
+	 * The deleted item's name.
+	 */
+	name?: string;
+	/**
+	 * The item's state after the operation (`deleted`).
+	 */
+	state?: string;
+};
 
 /**
  * Delete an item

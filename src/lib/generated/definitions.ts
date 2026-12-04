@@ -16,6 +16,7 @@ import { definitions as dropboxV5Definitions } from './dropbox/v5/_definitions.t
 import { definitions as facebookMessengerV2Definitions } from './facebook-messenger/v2/_definitions.ts';
 import { definitions as facebookPagesV6Definitions } from './facebook-pages/v6/_definitions.ts';
 import { definitions as githubV4Definitions } from './github/v4/_definitions.ts';
+import { definitions as googleAdsCampaignManagementV1Definitions } from './google-ads-campaign-management/v1/_definitions.ts';
 import { definitions as googleAdsCustomerMatchV1Definitions } from './google-ads-customer-match/v1/_definitions.ts';
 import { definitions as googleAdsReportsV1Definitions } from './google-ads-reports/v1/_definitions.ts';
 import { definitions as googleBigqueryV1Definitions } from './google-bigquery/v1/_definitions.ts';
@@ -88,6 +89,7 @@ export const definitions: EndpointDefinition[] = [
 	...facebookMessengerV2Definitions,
 	...facebookPagesV6Definitions,
 	...githubV4Definitions,
+	...googleAdsCampaignManagementV1Definitions,
 	...googleAdsCustomerMatchV1Definitions,
 	...googleAdsReportsV1Definitions,
 	...googleBigqueryV1Definitions,
