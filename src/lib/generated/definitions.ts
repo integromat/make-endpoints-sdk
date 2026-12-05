@@ -2,6 +2,7 @@
 import type { EndpointDefinition } from '../shared.ts';
 
 import { definitions as activeDirectoryV1Definitions } from './active-directory/v1/_definitions.ts';
+import { definitions as activecampaignV1Definitions } from './activecampaign/v1/_definitions.ts';
 import { definitions as airtableV3Definitions } from './airtable/v3/_definitions.ts';
 import { definitions as asanaV2Definitions } from './asana/v2/_definitions.ts';
 import { definitions as boxV3Definitions } from './box/v3/_definitions.ts';
@@ -17,8 +18,10 @@ import { definitions as facebookMessengerV2Definitions } from './facebook-messen
 import { definitions as facebookPagesV6Definitions } from './facebook-pages/v6/_definitions.ts';
 import { definitions as githubV4Definitions } from './github/v4/_definitions.ts';
 import { definitions as googleAdsCampaignManagementV1Definitions } from './google-ads-campaign-management/v1/_definitions.ts';
+import { definitions as googleAdsConversionsV1Definitions } from './google-ads-conversions/v1/_definitions.ts';
 import { definitions as googleAdsCustomerMatchV1Definitions } from './google-ads-customer-match/v1/_definitions.ts';
 import { definitions as googleAdsReportsV1Definitions } from './google-ads-reports/v1/_definitions.ts';
+import { definitions as googleAnalytics4V1Definitions } from './google-analytics-4/v1/_definitions.ts';
 import { definitions as googleBigqueryV1Definitions } from './google-bigquery/v1/_definitions.ts';
 import { definitions as googleCalendarV5Definitions } from './google-calendar/v5/_definitions.ts';
 import { definitions as googleChatV1Definitions } from './google-chat/v1/_definitions.ts';
@@ -36,6 +39,7 @@ import { definitions as googlecloudvisionV1Definitions } from './googlecloudvisi
 import { definitions as highlevelV1Definitions } from './highlevel/v1/_definitions.ts';
 import { definitions as httpV4Definitions } from './http/v4/_definitions.ts';
 import { definitions as hubspotcrmV2Definitions } from './hubspotcrm/v2/_definitions.ts';
+import { definitions as instagramBusinessV1Definitions } from './instagram-business/v1/_definitions.ts';
 import { definitions as jiraV2Definitions } from './jira/v2/_definitions.ts';
 import { definitions as jotformV1Definitions } from './jotform/v1/_definitions.ts';
 import { definitions as lineV1Definitions } from './line/v1/_definitions.ts';
@@ -71,10 +75,12 @@ import { definitions as twilioV2Definitions } from './twilio/v2/_definitions.ts'
 import { definitions as typeformV2Definitions } from './typeform/v2/_definitions.ts';
 import { definitions as typesafeV1Definitions } from './typesafe/v1/_definitions.ts';
 import { definitions as webflowV2Definitions } from './webflow/v2/_definitions.ts';
+import { definitions as whatsappBusinessCloudV1Definitions } from './whatsapp-business-cloud/v1/_definitions.ts';
 import { definitions as youtubeV4Definitions } from './youtube/v4/_definitions.ts';
 
 export const definitions: EndpointDefinition[] = [
 	...activeDirectoryV1Definitions,
+	...activecampaignV1Definitions,
 	...airtableV3Definitions,
 	...asanaV2Definitions,
 	...boxV3Definitions,
@@ -90,8 +96,10 @@ export const definitions: EndpointDefinition[] = [
 	...facebookPagesV6Definitions,
 	...githubV4Definitions,
 	...googleAdsCampaignManagementV1Definitions,
+	...googleAdsConversionsV1Definitions,
 	...googleAdsCustomerMatchV1Definitions,
 	...googleAdsReportsV1Definitions,
+	...googleAnalytics4V1Definitions,
 	...googleBigqueryV1Definitions,
 	...googleCalendarV5Definitions,
 	...googleChatV1Definitions,
@@ -109,6 +117,7 @@ export const definitions: EndpointDefinition[] = [
 	...highlevelV1Definitions,
 	...httpV4Definitions,
 	...hubspotcrmV2Definitions,
+	...instagramBusinessV1Definitions,
 	...jiraV2Definitions,
 	...jotformV1Definitions,
 	...lineV1Definitions,
@@ -144,5 +153,6 @@ export const definitions: EndpointDefinition[] = [
 	...typeformV2Definitions,
 	...typesafeV1Definitions,
 	...webflowV2Definitions,
+	...whatsappBusinessCloudV1Definitions,
 	...youtubeV4Definitions,
 ];

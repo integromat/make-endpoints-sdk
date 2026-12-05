@@ -3,9 +3,9 @@ import type { EndpointFunctionThis, EndpointResult, JSONValue } from '../../../s
 
 export type ArbitraryCallInput = {
 	/**
-	 * Enter the part of the URL that comes after `https://graph.facebook.com`, including the Graph API version. For example, `/v25.0/me`.
+	 * Enter a path relative to `https://<accountName>.api-us1.com/api/3/`. For example, `/accounts`.
 	 */
-	url: string;
+	urlRelativePath: string;
 	/**
 	 * The HTTP request method.
 	 */
@@ -26,7 +26,7 @@ export type ArbitraryCallInput = {
 		value?: string;
 	}[];
 	/**
-	 * The HTTP request query parameters. The `access_token` parameter is added automatically from the connection.
+	 * The HTTP request query parameters.
 	 *
 	 * Items: The HTTP request query parameter.
 	 */
@@ -41,7 +41,7 @@ export type ArbitraryCallInput = {
 		value?: string;
 	}[];
 	/**
-	 * The HTTP request body. This input will be ignored if the HTTP request method is `GET`.
+	 * The HTTP request query body. This input will be ignored if the HTTP request method is `GET`.
 	 */
 	body?: Record<string, JSONValue>;
 };
@@ -63,7 +63,7 @@ export type ArbitraryCallOutput = {
 
 /**
  * Arbitrary call
- * Performs an arbitrary authorized API call to the Facebook Graph API.
+ * Performs an arbitrary authorized API call.
  */
 export async function arbitraryCall(
 	this: EndpointFunctionThis,
@@ -76,8 +76,8 @@ export async function arbitraryCall(
 ): Promise<EndpointResult<ArbitraryCallOutput>> {
 	const response = await this.endpointCaller<ArbitraryCallOutput>(
 		{
-			appName: 'facebook-messenger',
-			appVersion: 2,
+			appName: 'activecampaign',
+			appVersion: 1,
 			endpointName: 'arbitraryCall',
 		},
 		payload,

@@ -2,6 +2,7 @@
 import type { EndpointCaller } from '../shared.ts';
 
 import { endpoints as activeDirectoryEndpoints } from './active-directory/_catalog.ts';
+import { endpoints as activecampaignEndpoints } from './activecampaign/_catalog.ts';
 import { endpoints as airtableEndpoints } from './airtable/_catalog.ts';
 import { endpoints as asanaEndpoints } from './asana/_catalog.ts';
 import { endpoints as boxEndpoints } from './box/_catalog.ts';
@@ -17,8 +18,10 @@ import { endpoints as facebookMessengerEndpoints } from './facebook-messenger/_c
 import { endpoints as facebookPagesEndpoints } from './facebook-pages/_catalog.ts';
 import { endpoints as githubEndpoints } from './github/_catalog.ts';
 import { endpoints as googleAdsCampaignManagementEndpoints } from './google-ads-campaign-management/_catalog.ts';
+import { endpoints as googleAdsConversionsEndpoints } from './google-ads-conversions/_catalog.ts';
 import { endpoints as googleAdsCustomerMatchEndpoints } from './google-ads-customer-match/_catalog.ts';
 import { endpoints as googleAdsReportsEndpoints } from './google-ads-reports/_catalog.ts';
+import { endpoints as googleAnalytics4Endpoints } from './google-analytics-4/_catalog.ts';
 import { endpoints as googleBigqueryEndpoints } from './google-bigquery/_catalog.ts';
 import { endpoints as googleCalendarEndpoints } from './google-calendar/_catalog.ts';
 import { endpoints as googleChatEndpoints } from './google-chat/_catalog.ts';
@@ -36,6 +39,7 @@ import { endpoints as googlecloudvisionEndpoints } from './googlecloudvision/_ca
 import { endpoints as highlevelEndpoints } from './highlevel/_catalog.ts';
 import { endpoints as httpEndpoints } from './http/_catalog.ts';
 import { endpoints as hubspotcrmEndpoints } from './hubspotcrm/_catalog.ts';
+import { endpoints as instagramBusinessEndpoints } from './instagram-business/_catalog.ts';
 import { endpoints as jiraEndpoints } from './jira/_catalog.ts';
 import { endpoints as jotformEndpoints } from './jotform/_catalog.ts';
 import { endpoints as lineEndpoints } from './line/_catalog.ts';
@@ -71,11 +75,13 @@ import { endpoints as twilioEndpoints } from './twilio/_catalog.ts';
 import { endpoints as typeformEndpoints } from './typeform/_catalog.ts';
 import { endpoints as typesafeEndpoints } from './typesafe/_catalog.ts';
 import { endpoints as webflowEndpoints } from './webflow/_catalog.ts';
+import { endpoints as whatsappBusinessCloudEndpoints } from './whatsapp-business-cloud/_catalog.ts';
 import { endpoints as youtubeEndpoints } from './youtube/_catalog.ts';
 
 export const endpoints = (endpointCaller: EndpointCaller) => {
 	return {
 		activeDirectory: activeDirectoryEndpoints(endpointCaller),
+		activecampaign: activecampaignEndpoints(endpointCaller),
 		airtable: airtableEndpoints(endpointCaller),
 		asana: asanaEndpoints(endpointCaller),
 		box: boxEndpoints(endpointCaller),
@@ -91,8 +97,10 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		facebookPages: facebookPagesEndpoints(endpointCaller),
 		github: githubEndpoints(endpointCaller),
 		googleAdsCampaignManagement: googleAdsCampaignManagementEndpoints(endpointCaller),
+		googleAdsConversions: googleAdsConversionsEndpoints(endpointCaller),
 		googleAdsCustomerMatch: googleAdsCustomerMatchEndpoints(endpointCaller),
 		googleAdsReports: googleAdsReportsEndpoints(endpointCaller),
+		googleAnalytics4: googleAnalytics4Endpoints(endpointCaller),
 		googleBigquery: googleBigqueryEndpoints(endpointCaller),
 		googleCalendar: googleCalendarEndpoints(endpointCaller),
 		googleChat: googleChatEndpoints(endpointCaller),
@@ -110,6 +118,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		highlevel: highlevelEndpoints(endpointCaller),
 		http: httpEndpoints(endpointCaller),
 		hubspotcrm: hubspotcrmEndpoints(endpointCaller),
+		instagramBusiness: instagramBusinessEndpoints(endpointCaller),
 		jira: jiraEndpoints(endpointCaller),
 		jotform: jotformEndpoints(endpointCaller),
 		line: lineEndpoints(endpointCaller),
@@ -145,6 +154,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		typeform: typeformEndpoints(endpointCaller),
 		typesafe: typesafeEndpoints(endpointCaller),
 		webflow: webflowEndpoints(endpointCaller),
+		whatsappBusinessCloud: whatsappBusinessCloudEndpoints(endpointCaller),
 		youtube: youtubeEndpoints(endpointCaller),
 	};
 };
