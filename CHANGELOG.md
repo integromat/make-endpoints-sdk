@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.17.0](https://github.com/integromat/make-endpoints-sdk/compare/v0.16.0...v0.17.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* update generated endpoints
+
+### Features
+
+* update generated endpoints ([478b5ba](https://github.com/integromat/make-endpoints-sdk/commit/478b5ba3f5e3e94f6023433a7f8cba4741cf50ef))
+
 ## [0.16.0](https://github.com/integromat/make-endpoints-sdk/compare/v0.15.0...v0.16.0) (2026-12-04)
 
 
