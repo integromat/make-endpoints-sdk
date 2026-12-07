@@ -1,16 +1,16 @@
 # @makehq/endpoints-sdk
 
 <p>
-	<img alt="Status: closed beta" src="https://img.shields.io/badge/status-closed%20beta-ff6b00?style=for-the-badge">
+	<img alt="Status: beta" src="https://img.shields.io/badge/status-beta-ff6b00?style=for-the-badge">
 	<a href="https://www.npmjs.com/package/@makehq/endpoints-sdk"><img alt="npm version" src="https://img.shields.io/npm/v/%40makehq%2Fendpoints-sdk?style=for-the-badge&logo=npm&color=6d00cc"></a>
 	<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge"></a>
 </p>
 
 TypeScript SDK for calling Make **Endpoints**, the single-call wrapper around native app actions. Every app, version and endpoint is generated into a typed method. A call sends a normalized request and resolves to `{ output, execution }`: the endpoint's output, plus what Make reports about the run, so you don't build the request envelope yourself.
 
-> ### 🧪 Closed beta: fresh out of the lab
+> ### 🧪 Beta
 >
-> 🔒 **Access is limited.** Anyone can install the package, but API calls fail until Make enables Endpoints for your organization.
+> Make Endpoints are in public beta, available on every Make plan, including Free. See the [landing page](https://www.make.com/endpoints) and the [developer docs](https://developers.make.com/make-sdk/make-endpoints-sdk).
 >
 > This SDK is new and still settling. While it's on `0.x`:
 >
@@ -18,7 +18,7 @@ TypeScript SDK for calling Make **Endpoints**, the single-call wrapper around na
 > - 🧩 **The runtime API can still change** between minor versions.
 > - 📌 **Pin an exact version** if you depend on it in production.
 >
-> Found a rough edge? [Open an issue](https://github.com/integromat/make-endpoints-sdk/issues). Beta feedback shapes 1.0.
+> Found a rough edge? [Open an issue](https://github.com/integromat/make-endpoints-sdk/issues). Feedback shapes 1.0.
 
 ## Install
 
@@ -224,7 +224,7 @@ make-endpoints-cli google-docs get-document --document-id doc-1 --connection-id 
 - `list --team-id` lists only the endpoints the team can use, given its connections and their scopes, and each endpoint lists those `connections`. `name` is set when this package includes the endpoint, so `<app> v<N> <name>` calls it; for the others, use `endpoints execute --endpoint-name <endpointName>`. `endpoints list-usable --team-id 7` prints the raw API response.
 - `connections list --app` lists the team's connections of the types the app's endpoints accept, each with `usableFor`, the endpoints that accept its type. With `--endpoint` too, each row also has `requiredScopes`, the scopes the endpoint needs on that connection type, and `scoped`, whether the connection has them. Without `--app`, `--type '["google"]'` and `--scopes '{"google":["…"]}'` filter the way the API does; every type in `--scopes` must also be in `--type`.
 - `users me`, `organizations list` and `teams list --organization-id 1 --include-private-spaces` come from `@makehq/sdk`.
-- `list --team-id` and `endpoints list-usable` fail with `Error [400]: Endpoints execution is not enabled on this environment.` when Endpoints aren't enabled for your user.
+- `list --team-id` and `endpoints list-usable` fail with `Error [400]: Endpoints execution is not enabled on this environment.` when Endpoints aren't enabled for the team's organization. Calling an endpoint fails with `Error [501]: Endpoint execution is not enabled on this environment.` in the same case.
 
 Requesting a new connection from the CLI (`connections request`) is coming.
 
