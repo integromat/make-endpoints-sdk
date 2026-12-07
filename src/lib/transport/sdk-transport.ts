@@ -33,7 +33,7 @@ export class SdkTransport implements Transport {
 	): Promise<{ output: OUTPUT; execution?: EndpointExecution }> {
 		const response = await this.send<{ output: OUTPUT; execution?: EndpointExecution }>({
 			method: 'POST',
-			path: `/endpoints/execute`,
+			path: `/endpoints/v1/execute`,
 			body: {
 				...pointer,
 				...options,

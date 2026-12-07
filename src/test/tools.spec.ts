@@ -146,7 +146,7 @@ describe('endpoint tool execute', () => {
 		});
 
 		expect(result).toEqual({ output: { id: 'item-1' }, execution: { id: 'exec-1' } });
-		expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: {
 				appName: 'alpha',
@@ -353,7 +353,7 @@ describe('endpoints_execute', () => {
 		});
 
 		expect(result).toEqual({ output: { id: 'item-1' }, execution: { id: 'exec-1' } });
-		expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: {
 				appName: 'app#custom',
@@ -383,7 +383,7 @@ describe('endpoints_execute', () => {
 		});
 
 		expect(result).toStrictEqual({ output: { id: 'item-1' }, execution });
-		expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: {
 				appName: 'app#custom',

@@ -35,7 +35,7 @@ describe('generated endpoints', () => {
 	});
 
 	it.each(endpoints)(
-		'$path posts to /endpoints/execute and resolves to { output, execution }',
+		'$path posts to /endpoints/v1/execute and resolves to { output, execution }',
 		async ({ appVersion, endpoint }) => {
 			const reply = { output: 'output', execution: { id: 'exec-1', replayed: true } };
 			fetch.mockReset().mockResolvedValue(reply);
@@ -46,7 +46,7 @@ describe('generated endpoints', () => {
 			expect(result).toStrictEqual(reply);
 
 			expect(fetch).toHaveBeenCalledTimes(1);
-			expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+			expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 				method: 'POST',
 				body: {
 					appName: expect.any(String),
