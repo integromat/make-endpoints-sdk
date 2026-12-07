@@ -171,7 +171,7 @@ describe('endpoint commands', () => {
 		]);
 
 		expect(makeConstructed).toHaveBeenCalledWith('api-key', 'eu1.make.com');
-		expect(fetchMock).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetchMock).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: {
 				appName: 'alpha',

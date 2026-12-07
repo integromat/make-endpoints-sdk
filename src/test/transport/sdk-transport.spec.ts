@@ -26,7 +26,7 @@ describe('SdkTransport driving execute()', () => {
 		await sdk.execute(POINTER, { input: INPUT, connectionId: 42 });
 
 		expect(fetch).toHaveBeenCalledTimes(1);
-		expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: {
 				...POINTER,
@@ -42,7 +42,7 @@ describe('SdkTransport driving execute()', () => {
 
 		await sdk.execute(POINTER, { input: INPUT, connectionId: 42, confidential: true });
 
-		expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: { ...POINTER, input: INPUT, connectionId: 42, confidential: true, teamId: 77 },
 		});
@@ -53,7 +53,7 @@ describe('SdkTransport driving execute()', () => {
 
 		await sdk.execute(POINTER, { input: INPUT, connectionId: 42, idempotencyKey: 'order-7:retry' });
 
-		expect(fetch).toHaveBeenCalledWith('/endpoints/execute', {
+		expect(fetch).toHaveBeenCalledWith('/endpoints/v1/execute', {
 			method: 'POST',
 			body: {
 				...POINTER,
