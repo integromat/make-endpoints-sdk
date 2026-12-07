@@ -1,7 +1,7 @@
 ---
 name: make-endpoints-cli
 description: Use when calling a third-party app (Google Docs, Slack, Notion, GitHub, ...) through Make Endpoints from a shell with make-endpoints-cli, i.e. finding the team id, which endpoints the team can run, which connection id to pass, and calling an endpoint with flags or --input JSON. Not for building or running Make scenarios (use the Make MCP server) and not for authoring apps.
-compatibility: Requires Node.js 20 or later, make-endpoints-cli (npm install -g @makehq/endpoints-sdk, or npx -p @makehq/endpoints-sdk make-endpoints-cli) and a Make API key, from make-cli login or MAKE_API_KEY plus MAKE_ZONE. Endpoints are in closed beta, so a 400 "not enabled" error means Make hasn't enabled them for the organization yet.
+compatibility: Requires Node.js 20 or later, make-endpoints-cli (npm install -g @makehq/endpoints-sdk, or npx -p @makehq/endpoints-sdk make-endpoints-cli) and a Make API key, from make-cli login or MAKE_API_KEY plus MAKE_ZONE. Endpoints are in public beta, and a 400 or 501 "not enabled" error means Make hasn't enabled them for the team's organization.
 ---
 
 # Make Endpoints from the shell
@@ -49,7 +49,7 @@ the call itself don't need `apps:read`, and `Error [401]: Required scope: apps:r
 listing is unavailable. Each row of `list <app> --team-id` carries `connections`, the connections that already
 cover the endpoint's scopes, and `name` only when this build bundles the endpoint: then `<app> <name>` calls it,
 otherwise use `endpoints execute`. `endpoints list-usable --team-id <id>` prints the raw API payload.
-`Error [400]: Endpoints execution is not enabled` means the organization isn't in the beta: stop and tell the user.
+`Error [400]: Endpoints execution is not enabled` means Make hasn't enabled Endpoints for the team's organization: stop and tell the user.
 
 ## 3. Inspect an endpoint: `describe`
 
@@ -108,7 +108,7 @@ make-endpoints-cli google-docs get-document --team-id 7 --connection-id 42 --doc
 | `Error [401]: Required scope: apps:read` in step 2              | Only the live listing needs it. Go on with step 3.                               |
 | `Error [401]: Required scope: ...` elsewhere                     | The key lacks that scope. Ask the user for a key that has it.                    |
 | `Error [424]` mentioning `invalid_grant` or an expired token    | That connection's authorization expired. Try one other row from step 4, then ask. |
-| `Error [400]: Endpoints execution is not enabled`               | Endpoints aren't enabled for this organization. Stop and tell the user.          |
+| `Error [400]: Endpoints execution is not enabled` or `Error [501]: Endpoint execution is not enabled` | Endpoints aren't enabled for the team's organization. Stop and tell the user. |
 | `Error [422]` or another `Error [424]` on a call                | Wrong team for the connection, connection type or input. Re-run step 4 and `describe`. |
 | `Error [409]`, `[422]`, `[424]` or `[503]` with `--idempotency-key` | 409: the first run is still going, retry later with the same key. 422: the key was used for a different request or a confidential run, never retry with it. 424: the first run failed and its failure is replayed. 503: the key couldn't be checked and nothing ran, retry. |
 | `Error: Missing required input fields: ...` (exit 1)            | Pass the fields as flags or inside `--input`.                                    |
