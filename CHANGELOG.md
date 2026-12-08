@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/integromat/make-endpoints-sdk/compare/v0.17.0...v0.17.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* call /endpoints/v1/execute instead of the deprecated route ([#22](https://github.com/integromat/make-endpoints-sdk/issues/22)) ([a6ddf5c](https://github.com/integromat/make-endpoints-sdk/commit/a6ddf5c86a3378916bfa6fea5978a18f6ae060c0))
+
 ## [0.17.0](https://github.com/integromat/make-endpoints-sdk/compare/v0.16.0...v0.17.0) (2026-12-05)
 
 
