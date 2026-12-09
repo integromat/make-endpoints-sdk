@@ -13,6 +13,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_inventory', 'read_locations'] },
 			shopify4: { scope: ['write_inventory', 'read_locations'] },
+			shopify8: { scope: ['write_inventory', 'read_locations'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -230,7 +231,7 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Performs an arbitrary authorized API call.',
 		context:
 			'---\nname: arbitraryCall\ndescription: Performs an arbitrary authorized API call.\n---\n\nThis Endpoint is not scoped to a single operation — it forwards an arbitrary GraphQL document to the Shopify\nAdmin API, mirroring the "Make a GraphQL API call" module. Use it for anything the typed endpoints in this app do\nnot cover.\n\nThe request always goes by `POST` to\n`https://{shop}.myshopify.com/admin/api/{version}/graphql.json`, with the shop domain taken from the connection\nand authentication handled automatically. Put the document in **Query** and its variables in **Variables**:\n\n    query GetProduct($id: ID!) {\n      product(id: $id) {\n        id\n        title\n      }\n    }\n\nwith variables `{"id": "gid://shopify/Product/123"}`.\n\n## Scopes\n\nThis endpoint declares no scope of its own, because the operation you send determines what is needed. The\nconnection must already carry the access scopes for whatever you call, otherwise Shopify rejects the request.\n\n## Errors\n\nThe GraphQL Admin API returns HTTP `200` for failed operations, so **Status code** is not a success signal. The\napp inspects `errors` and any nested `userErrors` in the response and fails the call with the Shopify messages,\nwhich includes surfacing `THROTTLED` together with the current query-cost budget.\n\nBecause of that, a mutation you send through here must select its own `userErrors { field message }`, or a\nrejected write will look like a success.\n\n## Query cost\n\nThe Admin API meters by [calculated query cost](https://shopify.dev/docs/api/usage/rate-limits), not request count. Deeply nested documents and\nlarge `first` values are what exhaust the budget; `extensions.cost` in the response body reports what the call\nconsumed and what is left.\n\n## Reference\n\nThe full schema is in the [Shopify GraphQL Admin API reference](https://shopify.dev/docs/api/admin-graphql).\n',
-		accounts: { shopify: { scope: [] }, shopify4: { scope: [] } },
+		accounts: { shopify: { scope: [] }, shopify4: { scope: [] }, shopify8: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
 			destructiveHint: false,
@@ -294,6 +295,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_customers'] },
 			shopify4: { scope: ['write_customers'] },
+			shopify8: { scope: ['write_customers'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -532,6 +534,12 @@ export const definitions: EndpointDefinition[] = [
 				],
 			},
 			shopify4: {
+				scope: [
+					'write_merchant_managed_fulfillment_orders',
+					'write_third_party_fulfillment_orders',
+				],
+			},
+			shopify8: {
 				scope: [
 					'write_merchant_managed_fulfillment_orders',
 					'write_third_party_fulfillment_orders',
@@ -789,6 +797,9 @@ export const definitions: EndpointDefinition[] = [
 				scope: ['write_orders', 'read_products', 'read_customers', 'read_locations'],
 			},
 			shopify4: {
+				scope: ['write_orders', 'read_products', 'read_customers', 'read_locations'],
+			},
+			shopify8: {
 				scope: ['write_orders', 'read_products', 'read_customers', 'read_locations'],
 			},
 		},
@@ -2034,7 +2045,11 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Creates a blog article with the given title, author, body, and image.',
 		context:
 			"---\nname: createArticle\ndescription: Creates a blog article with the given title, author, body, and image.\n---\n\nWraps the `articleCreate` mutation of the Shopify GraphQL Admin API. Every input field is part of\n`ArticleCreateInput`.\n\n## Required fields\n\n`ArticleCreateInput` marks only **Title** and **Author** as non-null. **Author** is an object: set either **Name**\nor **User ID**, never both — Shopify rejects the input when both are present.\n\n**Blog ID** is technically optional in the schema, but an article belongs on a blog; omit it only if you know the\nshop's default behavior. Get the ID from the **Search blogs** endpoint, which returns it as `id`.\n\n## Publishing\n\n**Is published** controls visibility now; **Publish date** schedules it for a future date and time. Setting a past\ndate publishes immediately.\n\n## Image\n\nOnly URL-based images are supported — set **Image** → **URL** to an externally reachable URL. Binary upload is not\navailable through endpoints.\n\n## Output\n\nThe mutation returns the new article plus `userErrors`. A non-empty `userErrors` list fails the call with the\nShopify messages.\n",
-		accounts: { shopify: { scope: ['write_content'] }, shopify4: { scope: ['write_content'] } },
+		accounts: {
+			shopify: { scope: ['write_content'] },
+			shopify4: { scope: ['write_content'] },
+			shopify8: { scope: ['write_content'] },
+		},
 		annotations: {
 			readOnlyHint: false,
 			destructiveHint: false,
@@ -2238,6 +2253,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_products'] },
 			shopify4: { scope: ['write_products'] },
+			shopify8: { scope: ['write_products'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -2556,6 +2572,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_products'] },
 			shopify4: { scope: ['write_products'] },
+			shopify8: { scope: ['write_products'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -3053,6 +3070,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['read_customers', 'read_orders', 'read_all_orders'] },
 			shopify4: { scope: ['read_customers', 'read_orders', 'read_all_orders'] },
+			shopify8: { scope: ['read_customers', 'read_orders', 'read_all_orders'] },
 		},
 		annotations: {
 			readOnlyHint: true,
@@ -3479,6 +3497,18 @@ export const definitions: EndpointDefinition[] = [
 				],
 			},
 			shopify4: {
+				scope: [
+					'read_all_orders',
+					'read_orders',
+					'read_customers',
+					'read_products',
+					'read_merchant_managed_fulfillment_orders',
+					'read_third_party_fulfillment_orders',
+					'read_locations',
+					'read_inventory',
+				],
+			},
+			shopify8: {
 				scope: [
 					'read_all_orders',
 					'read_orders',
@@ -4371,6 +4401,17 @@ export const definitions: EndpointDefinition[] = [
 				],
 			},
 			shopify4: {
+				scope: [
+					'read_all_orders',
+					'read_orders',
+					'read_merchant_managed_fulfillment_orders',
+					'read_third_party_fulfillment_orders',
+					'read_locations',
+					'read_inventory',
+					'read_products',
+				],
+			},
+			shopify8: {
 				scope: [
 					'read_all_orders',
 					'read_orders',
@@ -5339,7 +5380,11 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Returns a single product by its ID.',
 		context:
 			'---\nname: getProduct\ndescription: Returns a single product by its ID.\n---\n\nWraps the `product` query of the Shopify GraphQL Admin API.\n\n**Product ID** must be a global ID (`gid://shopify/Product/123`), not the legacy numeric ID and not the handle.\nThe Search products endpoint returns the global ID as `id` and the numeric one as `legacyResourceId`.\n\n## Media\n\nProduct media is returned under `media.nodes` (images, videos, external videos, and 3D models), selected through the\n`media` connection because the `images` field is deprecated in the Shopify API. Every node has `id`, `alt`,\n`mediaContentType`, `status`, and a `preview.image`. For nodes whose `mediaContentType` is `IMAGE`, `image.url` is the URL\nof the original image. `image` and `preview.image` are `null` until `status` is `READY`.\n\n## Query cost\n\nThe Shopify GraphQL Admin API meters requests by [calculated query cost](https://shopify.dev/docs/api/usage/rate-limits).\nThe default limits on the **Output …** toggles are tuned to stay inside a 100-point bucket for a single product.\n\n## Related endpoints\n\n- `searchProducts` finds product IDs by search query.\n- `updateProduct` changes the product attributes. Read the current values here first — omitted fields are left\n  unchanged, but list fields such as **Tags** are overwritten.\n',
-		accounts: { shopify: { scope: ['read_products'] }, shopify4: { scope: ['read_products'] } },
+		accounts: {
+			shopify: { scope: ['read_products'] },
+			shopify4: { scope: ['read_products'] },
+			shopify8: { scope: ['read_products'] },
+		},
 		annotations: {
 			readOnlyHint: true,
 			destructiveHint: false,
@@ -5822,7 +5867,11 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Returns a single product variant by its ID.',
 		context:
 			'---\nname: getProductVariant\ndescription: Returns a single product variant by its ID.\n---\n\nWraps the `productVariant` query of the Shopify GraphQL Admin API.\n\n**Variant ID** must be a global ID (`gid://shopify/ProductVariant/123`). Unlike the "Get a product variant" module,\nthis endpoint does not ask for a product ID — the module only needs it to populate its variant picker, and the\nunderlying query takes the variant ID alone.\n\n## Media\n\nVariant media is returned under `media.nodes`, selected through the `media` connection because the `image` field is\ndeprecated in the Shopify API. Every node has `id`, `alt`, `mediaContentType`, `status`, and a `preview.image`. For nodes\nwhose `mediaContentType` is `IMAGE`, `image.url` is the URL of the original image. `image` and `preview.image` are\n`null` until `status` is `READY`.\n\n## Finding a variant ID\n\nCall `searchProducts` or `getProduct` with **Output product variants** enabled; the variant IDs come back under\n`variants.nodes[].id`.\n\n## Related endpoints\n\n- `createProductVariants` / `updateProductVariants` modify variants.\n- The `inventoryItem.id` returned here is the input of the inventory level endpoints.\n',
-		accounts: { shopify: { scope: ['read_products'] }, shopify4: { scope: ['read_products'] } },
+		accounts: {
+			shopify: { scope: ['read_products'] },
+			shopify4: { scope: ['read_products'] },
+			shopify8: { scope: ['read_products'] },
+		},
 		annotations: {
 			readOnlyHint: true,
 			destructiveHint: false,
@@ -6232,7 +6281,11 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Returns the blogs of the shop.',
 		context:
 			'---\nname: listBlogs\ndescription: Returns the blogs of the shop.\n---\n\nWraps the `blogs` query of the Shopify GraphQL Admin API. This is a lookup endpoint: its job is to supply the\n**Blog ID** values that the **Create an article** endpoint needs and that nothing else in this app returns.\n\nEvery article belongs to a blog, and most shops have only one, so a single call with the default limit usually\ngives you everything you need.\n\n## Filtering\n\n**Query** uses the [Shopify search syntax](https://shopify.dev/docs/api/usage/search-syntax) with the keys `title`, `handle`, `id`,\n`created_at` and `updated_at`. Note that `id` filters on the **legacy numeric** range, so `id:>=1234` rather\nthan a global ID.\n\n## Pagination\n\nPagination is cursor-based. Read `pageInfo.hasNextPage`; when it is `true`, pass `pageInfo.endCursor` as\n**After** on the next call.\n\n## Related endpoints\n\n- **Create an article** takes the `id` returned here as **Blog ID**.\n- **Search articles** filters by blog with `blog_id:`, which takes the **legacy numeric** ID rather than the\n  global ID returned here.\n',
-		accounts: { shopify: { scope: ['read_content'] }, shopify4: { scope: ['read_content'] } },
+		accounts: {
+			shopify: { scope: ['read_content'] },
+			shopify4: { scope: ['read_content'] },
+			shopify8: { scope: ['read_content'] },
+		},
 		annotations: {
 			readOnlyHint: true,
 			destructiveHint: false,
@@ -6381,6 +6434,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['read_locations'] },
 			shopify4: { scope: ['read_locations'] },
+			shopify8: { scope: ['read_locations'] },
 		},
 		annotations: {
 			readOnlyHint: true,
@@ -6624,7 +6678,11 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Returns a list of blog articles that match a search query.',
 		context:
 			"---\nname: searchArticles\ndescription: Returns a list of blog articles that match a search query.\n---\n\nWraps the `articles` query of the Shopify GraphQL Admin API. One call returns one page of articles across all of\nthe shop's blogs.\n\n## Filtering\n\n**Query** uses the [Shopify search syntax](https://shopify.dev/docs/api/usage/search-syntax). Two notes that matter\nin practice:\n\n- `blog_id` takes the **legacy numeric** ID, not the global ID — `blog_id:1234`, not\n  `blog_id:gid://shopify/Blog/1234`.\n- `id` also filters on the numeric range, so `id:>=1234` works.\n\nThe full list of supported keys is in the [`articles` query reference](https://shopify.dev/docs/api/admin-graphql/2026-04/queries/articles).\n\n## Pagination\n\nPagination is cursor-based. Read `pageInfo.hasNextPage`; when it is `true`, pass `pageInfo.endCursor` as\n**After** on the next call.\n\n## Related endpoints\n\n- `createArticle` creates an article on a specific blog.\n- There is no Get an article endpoint; filter here with `id:` or `handle:` to fetch one.\n",
-		accounts: { shopify: { scope: ['read_content'] }, shopify4: { scope: ['read_content'] } },
+		accounts: {
+			shopify: { scope: ['read_content'] },
+			shopify4: { scope: ['read_content'] },
+			shopify8: { scope: ['read_content'] },
+		},
 		annotations: {
 			readOnlyHint: true,
 			destructiveHint: false,
@@ -6873,6 +6931,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['read_customers', 'read_orders', 'read_all_orders'] },
 			shopify4: { scope: ['read_customers', 'read_orders', 'read_all_orders'] },
+			shopify8: { scope: ['read_customers', 'read_orders', 'read_all_orders'] },
 		},
 		annotations: {
 			readOnlyHint: true,
@@ -7393,6 +7452,12 @@ export const definitions: EndpointDefinition[] = [
 					'read_third_party_fulfillment_orders',
 				],
 			},
+			shopify8: {
+				scope: [
+					'read_merchant_managed_fulfillment_orders',
+					'read_third_party_fulfillment_orders',
+				],
+			},
 		},
 		annotations: {
 			readOnlyHint: true,
@@ -7867,7 +7932,7 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Returns the metafields attached to any resource, by the resource ID.',
 		context:
 			'---\nname: searchMetafields\ndescription: Returns the metafields attached to any resource, by the resource ID.\n---\n\nWraps the `node` query of the Shopify GraphQL Admin API with an inline fragment on the `HasMetafields`\ninterface, which every metafield owner implements. That is why a single **Owner ID** is enough and there is no\nresource-type parameter: products, orders, customers, variants, collections, blogs, articles, pages, locations,\ncompanies and the rest all work through the same call.\n\n## Access scopes\n\nThis endpoint declares no scope of its own on purpose. Shopify governs metafield reads with the access level of the\n**owner** resource — reading product metafields needs `read_products`, order metafields need the order scopes, and\nso on. The connection must already carry the right scope for whatever **Owner ID** you pass.\n\n## Filtering\n\n**Namespace** and **Keys** narrow the result. **Keys** uses the `namespace.key` form, so\n`custom.care_guide` rather than just `care_guide`.\n\n## When the ID is not a metafield owner\n\nA valid global ID that belongs to a type without metafields returns an empty result rather than an error, because\nthe inline fragment simply does not match. A non-existent ID fails with "ID not found".\n\n## Pagination\n\nPagination is cursor-based. Read `pageInfo.hasNextPage`; when it is `true`, pass `pageInfo.endCursor` as\n**After** on the next call.\n\n## Related endpoints\n\n- **Set metafields** creates and updates metafields.\n- `compareDigest` returned here is what makes a safe concurrent update possible on that endpoint.\n',
-		accounts: { shopify: { scope: [] }, shopify4: { scope: [] } },
+		accounts: { shopify: { scope: [] }, shopify4: { scope: [] }, shopify8: { scope: [] } },
 		annotations: {
 			readOnlyHint: true,
 			destructiveHint: false,
@@ -8019,6 +8084,9 @@ export const definitions: EndpointDefinition[] = [
 				scope: ['read_all_orders', 'read_orders', 'read_customers', 'read_products'],
 			},
 			shopify4: {
+				scope: ['read_all_orders', 'read_orders', 'read_customers', 'read_products'],
+			},
+			shopify8: {
 				scope: ['read_all_orders', 'read_orders', 'read_customers', 'read_products'],
 			},
 		},
@@ -8950,7 +9018,11 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Returns a list of products that match a search query.',
 		context:
 			'---\nname: searchProducts\ndescription: Returns a list of products that match a search query.\n---\n\nWraps the `products` query of the Shopify GraphQL Admin API. One call returns one page of products.\n\n## Filtering\n\n**Query** uses the [Shopify search syntax](https://shopify.dev/docs/api/usage/search-syntax). Keyed terms match a\nspecific field; a bare term runs a full-text search. Two things to know:\n\n- `title:t-shirt` matches the **exact** title only. It will not find "Make T-shirt".\n- A bare `t-shirt` searches the title, description, and other fields, and does match partial values.\n- Avoid the reserved words `AND`, `OR`, and `NOT` and the `:` character inside unquoted values.\n\nThe full list of supported filter keys is in the [`products` query reference](https://shopify.dev/docs/api/admin-graphql/2026-04/queries/products).\n\n## Media\n\nProduct media is returned under `media.nodes` (images, videos, external videos, and 3D models), selected through the\n`media` connection because the `images` field is deprecated in the Shopify API. Every node has `id`, `alt`,\n`mediaContentType`, `status`, and a `preview.image`. For nodes whose `mediaContentType` is `IMAGE`, `image.url` is the URL\nof the original image. `image` and `preview.image` are `null` until `status` is `READY`.\n\n## Pagination\n\nPagination is cursor-based. Read `pageInfo.hasNextPage`; when it is `true`, pass `pageInfo.endCursor` as\n**After** on the next call.\n\n## Query cost\n\nThe Shopify GraphQL Admin API meters requests by [calculated query cost](https://shopify.dev/docs/api/usage/rate-limits).\nThe **Output …** toggles and their limits control it. Selecting variants and metafields for 250 products will be\nthrottled on a standard 100-point bucket; start with the default limits and raise them only as needed.\n\n## Related endpoints\n\n- `getProduct` returns one product by ID.\n- The variant IDs returned under **Variants** are the input of the product variant endpoints.\n',
-		accounts: { shopify: { scope: ['read_products'] }, shopify4: { scope: ['read_products'] } },
+		accounts: {
+			shopify: { scope: ['read_products'] },
+			shopify4: { scope: ['read_products'] },
+			shopify8: { scope: ['read_products'] },
+		},
 		annotations: {
 			readOnlyHint: true,
 			destructiveHint: false,
@@ -9526,7 +9598,7 @@ export const definitions: EndpointDefinition[] = [
 		description: 'Creates or updates up to 25 metafields on one or more resources.',
 		context:
 			'---\nname: setMetafields\ndescription: Creates or updates up to 25 metafields on one or more resources.\n---\n\nWraps the `metafieldsSet` mutation of the Shopify GraphQL Admin API.\n\n## It is an upsert, and it is bulk\n\nThe mutation sets values whether or not the metafield already existed, so there is no separate create and update.\n**Metafields** is an array of up to 25 entries and they can target different resources in the same call. The whole\noperation is atomic: one bad entry means nothing is written.\n\n## Access scopes\n\nThis endpoint declares no scope of its own on purpose. Shopify requires the same access level needed to **mutate the\nowner resource** — setting a metafield on a product needs `write_products`, on an order the order write scopes, and\nso on. The connection must already carry the right scope for each **Owner ID** you pass.\n\n## Namespace\n\nOmitting **Namespace** stores the metafield in the app-reserved namespace, where only this app can see it. Supply an\nexplicit namespace such as `custom` when the value should be visible to the merchant and to themes.\n\n## Type\n\n**Type** is required unless a metafield definition already exists for that namespace, key and owner type. Sending\nthe wrong type for an existing definition is rejected.\n\n## Safe concurrent updates\n\nRead the metafield with the **Search metafields** endpoint, take its `compareDigest`, and pass it back here. The\nwrite then only lands if nobody changed the value in between. Pass `null` to assert the metafield does not exist\nyet. Omit it entirely to overwrite unconditionally.\n\n## Output\n\nReturns the metafields that were set plus `userErrors`. A non-empty `userErrors` list fails the call with the\nShopify messages.\n',
-		accounts: { shopify: { scope: [] }, shopify4: { scope: [] } },
+		accounts: { shopify: { scope: [] }, shopify4: { scope: [] }, shopify8: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
 			destructiveHint: true,
@@ -9690,6 +9762,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_customers'] },
 			shopify4: { scope: ['write_customers'] },
+			shopify8: { scope: ['write_customers'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -9862,7 +9935,11 @@ export const definitions: EndpointDefinition[] = [
 			'Updates the attributes of an order, such as its email, note, tags, shipping address, and metafields.',
 		context:
 			'---\nname: updateAnOrder\ndescription: Updates the attributes of an order, such as its email, note, tags, shipping address, and metafields.\n---\n\nWraps the `orderUpdate` mutation of the Shopify GraphQL Admin API.\n\n## Overwrite semantics\n\nMost fields here **replace** rather than merge. **Tags**, **Custom attributes**, and **Shipping address** overwrite\nthe existing values entirely, so call `getAnOrder` first and resend every value you want to keep. **Metafields**\nand **Localized fields** are the exception — they are added to the existing list.\n\n## What this mutation cannot do\n\n`orderUpdate` only changes order attributes. It cannot add or remove line items, change quantities, or modify\ndiscounts; that requires the `orderEditBegin` flow, which is not available as an endpoint and must go through the\nArbitrary call endpoint. It also cannot remove a customer from an order — that is `orderCustomerRemove`.\n\n## Output\n\nThe mutation returns the updated order ID plus `userErrors`. A non-empty `userErrors` list fails the call with the\nShopify messages.\n',
-		accounts: { shopify: { scope: ['write_orders'] }, shopify4: { scope: ['write_orders'] } },
+		accounts: {
+			shopify: { scope: ['write_orders'] },
+			shopify4: { scope: ['write_orders'] },
+			shopify8: { scope: ['write_orders'] },
+		},
 		annotations: {
 			readOnlyHint: false,
 			destructiveHint: true,
@@ -10101,6 +10178,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_inventory', 'read_locations'] },
 			shopify4: { scope: ['write_inventory', 'read_locations'] },
+			shopify8: { scope: ['write_inventory', 'read_locations'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -10311,6 +10389,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_products'] },
 			shopify4: { scope: ['write_products'] },
+			shopify8: { scope: ['write_products'] },
 		},
 		annotations: {
 			readOnlyHint: false,
@@ -10560,6 +10639,7 @@ export const definitions: EndpointDefinition[] = [
 		accounts: {
 			shopify: { scope: ['write_products'] },
 			shopify4: { scope: ['write_products'] },
+			shopify8: { scope: ['write_products'] },
 		},
 		annotations: {
 			readOnlyHint: false,
