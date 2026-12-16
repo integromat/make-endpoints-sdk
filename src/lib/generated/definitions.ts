@@ -6,6 +6,7 @@ import { definitions as activecampaignV1Definitions } from './activecampaign/v1/
 import { definitions as airtableV3Definitions } from './airtable/v3/_definitions.ts';
 import { definitions as asanaV2Definitions } from './asana/v2/_definitions.ts';
 import { definitions as boxV3Definitions } from './box/v3/_definitions.ts';
+import { definitions as bufferV3Definitions } from './buffer/v3/_definitions.ts';
 import { definitions as calendlyV2Definitions } from './calendly/v2/_definitions.ts';
 import { definitions as canvaV1Definitions } from './canva/v1/_definitions.ts';
 import { definitions as clickupV2Definitions } from './clickup/v2/_definitions.ts';
@@ -84,6 +85,7 @@ export const definitions: EndpointDefinition[] = [
 	...airtableV3Definitions,
 	...asanaV2Definitions,
 	...boxV3Definitions,
+	...bufferV3Definitions,
 	...calendlyV2Definitions,
 	...canvaV1Definitions,
 	...clickupV2Definitions,

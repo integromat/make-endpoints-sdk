@@ -6,6 +6,7 @@ import { endpoints as activecampaignEndpoints } from './activecampaign/_catalog.
 import { endpoints as airtableEndpoints } from './airtable/_catalog.ts';
 import { endpoints as asanaEndpoints } from './asana/_catalog.ts';
 import { endpoints as boxEndpoints } from './box/_catalog.ts';
+import { endpoints as bufferEndpoints } from './buffer/_catalog.ts';
 import { endpoints as calendlyEndpoints } from './calendly/_catalog.ts';
 import { endpoints as canvaEndpoints } from './canva/_catalog.ts';
 import { endpoints as clickupEndpoints } from './clickup/_catalog.ts';
@@ -85,6 +86,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		airtable: airtableEndpoints(endpointCaller),
 		asana: asanaEndpoints(endpointCaller),
 		box: boxEndpoints(endpointCaller),
+		buffer: bufferEndpoints(endpointCaller),
 		calendly: calendlyEndpoints(endpointCaller),
 		canva: canvaEndpoints(endpointCaller),
 		clickup: clickupEndpoints(endpointCaller),
