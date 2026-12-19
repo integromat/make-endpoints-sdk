@@ -47,6 +47,7 @@ import { definitions as lineV1Definitions } from './line/v1/_definitions.ts';
 import { definitions as linearV1Definitions } from './linear/v1/_definitions.ts';
 import { definitions as linkedinV2Definitions } from './linkedin/v2/_definitions.ts';
 import { definitions as linkedinAdsReportsV1Definitions } from './linkedin-ads-reports/v1/_definitions.ts';
+import { definitions as linkedinMatchedAudiencesV1Definitions } from './linkedin-matched-audiences/v1/_definitions.ts';
 import { definitions as mailchimpV2Definitions } from './mailchimp/v2/_definitions.ts';
 import { definitions as mcpClientV1Definitions } from './mcp-client/v1/_definitions.ts';
 import { definitions as microsoftCalendarV2Definitions } from './microsoft-calendar/v2/_definitions.ts';
@@ -56,6 +57,7 @@ import { definitions as microsoftExcelV2Definitions } from './microsoft-excel/v2
 import { definitions as microsoftPeopleV2Definitions } from './microsoft-people/v2/_definitions.ts';
 import { definitions as microsoftSharepointV1Definitions } from './microsoft-sharepoint/v1/_definitions.ts';
 import { definitions as microsoftTeamsV1Definitions } from './microsoft-teams/v1/_definitions.ts';
+import { definitions as miroV2Definitions } from './miro/v2/_definitions.ts';
 import { definitions as mondayV2Definitions } from './monday/v2/_definitions.ts';
 import { definitions as netsuiteV2Definitions } from './netsuite/v2/_definitions.ts';
 import { definitions as notionV1Definitions } from './notion/v1/_definitions.ts';
@@ -67,6 +69,7 @@ import { definitions as salesforceV4Definitions } from './salesforce/v4/_definit
 import { definitions as sendinblueV2Definitions } from './sendinblue/v2/_definitions.ts';
 import { definitions as shopifyV3Definitions } from './shopify/v3/_definitions.ts';
 import { definitions as slackV4Definitions } from './slack/v4/_definitions.ts';
+import { definitions as storyblokV1Definitions } from './storyblok/v1/_definitions.ts';
 import { definitions as stripeV1Definitions } from './stripe/v1/_definitions.ts';
 import { definitions as tallyV1Definitions } from './tally/v1/_definitions.ts';
 import { definitions as telegramV1Definitions } from './telegram/v1/_definitions.ts';
@@ -126,6 +129,7 @@ export const definitions: EndpointDefinition[] = [
 	...linearV1Definitions,
 	...linkedinV2Definitions,
 	...linkedinAdsReportsV1Definitions,
+	...linkedinMatchedAudiencesV1Definitions,
 	...mailchimpV2Definitions,
 	...mcpClientV1Definitions,
 	...microsoftCalendarV2Definitions,
@@ -135,6 +139,7 @@ export const definitions: EndpointDefinition[] = [
 	...microsoftPeopleV2Definitions,
 	...microsoftSharepointV1Definitions,
 	...microsoftTeamsV1Definitions,
+	...miroV2Definitions,
 	...mondayV2Definitions,
 	...netsuiteV2Definitions,
 	...notionV1Definitions,
@@ -146,6 +151,7 @@ export const definitions: EndpointDefinition[] = [
 	...sendinblueV2Definitions,
 	...shopifyV3Definitions,
 	...slackV4Definitions,
+	...storyblokV1Definitions,
 	...stripeV1Definitions,
 	...tallyV1Definitions,
 	...telegramV1Definitions,

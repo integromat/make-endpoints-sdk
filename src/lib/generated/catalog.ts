@@ -47,6 +47,7 @@ import { endpoints as lineEndpoints } from './line/_catalog.ts';
 import { endpoints as linearEndpoints } from './linear/_catalog.ts';
 import { endpoints as linkedinEndpoints } from './linkedin/_catalog.ts';
 import { endpoints as linkedinAdsReportsEndpoints } from './linkedin-ads-reports/_catalog.ts';
+import { endpoints as linkedinMatchedAudiencesEndpoints } from './linkedin-matched-audiences/_catalog.ts';
 import { endpoints as mailchimpEndpoints } from './mailchimp/_catalog.ts';
 import { endpoints as mcpClientEndpoints } from './mcp-client/_catalog.ts';
 import { endpoints as microsoftCalendarEndpoints } from './microsoft-calendar/_catalog.ts';
@@ -56,6 +57,7 @@ import { endpoints as microsoftExcelEndpoints } from './microsoft-excel/_catalog
 import { endpoints as microsoftPeopleEndpoints } from './microsoft-people/_catalog.ts';
 import { endpoints as microsoftSharepointEndpoints } from './microsoft-sharepoint/_catalog.ts';
 import { endpoints as microsoftTeamsEndpoints } from './microsoft-teams/_catalog.ts';
+import { endpoints as miroEndpoints } from './miro/_catalog.ts';
 import { endpoints as mondayEndpoints } from './monday/_catalog.ts';
 import { endpoints as netsuiteEndpoints } from './netsuite/_catalog.ts';
 import { endpoints as notionEndpoints } from './notion/_catalog.ts';
@@ -67,6 +69,7 @@ import { endpoints as salesforceEndpoints } from './salesforce/_catalog.ts';
 import { endpoints as sendinblueEndpoints } from './sendinblue/_catalog.ts';
 import { endpoints as shopifyEndpoints } from './shopify/_catalog.ts';
 import { endpoints as slackEndpoints } from './slack/_catalog.ts';
+import { endpoints as storyblokEndpoints } from './storyblok/_catalog.ts';
 import { endpoints as stripeEndpoints } from './stripe/_catalog.ts';
 import { endpoints as tallyEndpoints } from './tally/_catalog.ts';
 import { endpoints as telegramEndpoints } from './telegram/_catalog.ts';
@@ -127,6 +130,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		linear: linearEndpoints(endpointCaller),
 		linkedin: linkedinEndpoints(endpointCaller),
 		linkedinAdsReports: linkedinAdsReportsEndpoints(endpointCaller),
+		linkedinMatchedAudiences: linkedinMatchedAudiencesEndpoints(endpointCaller),
 		mailchimp: mailchimpEndpoints(endpointCaller),
 		mcpClient: mcpClientEndpoints(endpointCaller),
 		microsoftCalendar: microsoftCalendarEndpoints(endpointCaller),
@@ -136,6 +140,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		microsoftPeople: microsoftPeopleEndpoints(endpointCaller),
 		microsoftSharepoint: microsoftSharepointEndpoints(endpointCaller),
 		microsoftTeams: microsoftTeamsEndpoints(endpointCaller),
+		miro: miroEndpoints(endpointCaller),
 		monday: mondayEndpoints(endpointCaller),
 		netsuite: netsuiteEndpoints(endpointCaller),
 		notion: notionEndpoints(endpointCaller),
@@ -147,6 +152,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		sendinblue: sendinblueEndpoints(endpointCaller),
 		shopify: shopifyEndpoints(endpointCaller),
 		slack: slackEndpoints(endpointCaller),
+		storyblok: storyblokEndpoints(endpointCaller),
 		stripe: stripeEndpoints(endpointCaller),
 		tally: tallyEndpoints(endpointCaller),
 		telegram: telegramEndpoints(endpointCaller),

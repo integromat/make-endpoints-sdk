@@ -1,5 +1,5 @@
 // Generated file. Do not edit by hand.
-import type { EndpointFunctionThis, EndpointResult } from '../../../shared.ts';
+import type { EndpointFunctionThis, EndpointResult, JSONValue } from '../../../shared.ts';
 
 export type CreateIssueInput = {
 	/**
@@ -74,83 +74,136 @@ export type CreateIssueInput = {
 
 export type CreateIssueOutput = {
 	/**
-	 * Unique identifier of the created issue.
+	 * Result of the operation. Empty or partial when `errors` is present.
 	 */
-	id?: string;
-	/**
-	 * Estimated complexity of the created issue. Empty when no estimate was set.
-	 */
-	estimate?: number;
-	/**
-	 * Issue description in markdown. Empty when no description was set.
-	 */
-	description?: string;
-	/**
-	 * Parent issue, when this issue is a sub-issue.
-	 */
-	parent?: {
+	data?: {
 		/**
-		 * Unique identifier of the parent issue.
+		 * Result of the issueCreate mutation.
 		 */
-		id?: string;
+		issueCreate?: {
+			/**
+			 * Whether Linear created the issue.
+			 */
+			success?: boolean;
+			/**
+			 * The created issue. Empty when Linear returns an error.
+			 */
+			issue?: {
+				/**
+				 * Unique identifier of the created issue.
+				 */
+				id?: string;
+				/**
+				 * Estimated complexity of the created issue. Empty when no estimate was set.
+				 */
+				estimate?: number;
+				/**
+				 * Issue description in markdown. Empty when no description was set.
+				 */
+				description?: string;
+				/**
+				 * Parent issue, when this issue is a sub-issue.
+				 */
+				parent?: {
+					/**
+					 * Unique identifier of the parent issue.
+					 */
+					id?: string;
+				};
+				/**
+				 * Labels attached to the created issue.
+				 */
+				labels?: {
+					/**
+					 * Labels returned for this issue.
+					 *
+					 * Items: One label attached to the issue.
+					 */
+					nodes?: {
+						/**
+						 * Unique identifier of the label.
+						 */
+						id?: string;
+					}[];
+				};
+				/**
+				 * Team the issue belongs to.
+				 */
+				team?: {
+					/**
+					 * Unique identifier of the team.
+					 */
+					id?: string;
+					/**
+					 * Name of the team.
+					 */
+					name?: string;
+				};
+				/**
+				 * Users subscribed to the issue.
+				 */
+				subscribers?: {
+					/**
+					 * Subscribers returned for this issue.
+					 *
+					 * Items: A user subscribed to the issue.
+					 */
+					nodes?: {
+						/**
+						 * Unique identifier of the subscriber.
+						 */
+						id?: string;
+						/**
+						 * Email address of the subscriber.
+						 */
+						email?: string;
+						/**
+						 * Name of the subscriber.
+						 */
+						name?: string;
+						/**
+						 * Date and time the subscriber was last updated.
+						 */
+						updatedAt?: string;
+					}[];
+				};
+			};
+		};
 	};
 	/**
-	 * Labels attached to the created issue.
+	 * GraphQL errors. Present only when the query or mutation failed fully or partly; Linear answers such a request with HTTP 200. Check it before reading `data`.
+	 *
+	 * Items: One GraphQL error.
 	 */
-	labels?: {
+	errors?: {
 		/**
-		 * Labels returned for this issue.
+		 * Description of what went wrong.
+		 */
+		message?: string;
+		/**
+		 * Where in the query the error occurred, as a list of field names and list indexes.
+		 */
+		path?: Record<string, JSONValue>;
+		/**
+		 * Positions in the GraphQL document that the error refers to.
 		 *
-		 * Items: One label attached to the issue.
+		 * Items: One position in the GraphQL document.
 		 */
-		nodes?: {
+		locations?: {
 			/**
-			 * Unique identifier of the label.
+			 * Line number in the GraphQL document, starting at 1.
 			 */
-			id?: string;
+			line?: number;
+			/**
+			 * Column number in the GraphQL document, starting at 1.
+			 */
+			column?: number;
 		}[];
-	};
-	/**
-	 * Team the issue belongs to.
-	 */
-	team?: {
 		/**
-		 * Unique identifier of the team.
+		 * Additional context from Linear. Usually `type`, `code` (such as `INPUT_ERROR` or `INVALID_INPUT`), `userError`, `userPresentableMessage` (a readable explanation), `statusCode`, and `validationErrors` on validation failures. `statusCode` can be `400` although the HTTP status of the response is 200.
 		 */
-		id?: string;
-		/**
-		 * Name of the team.
-		 */
-		name?: string;
-	};
-	/**
-	 * Users subscribed to the issue.
-	 */
-	subscribers?: {
-		/**
-		 * Subscribers returned for this issue.
-		 *
-		 * Items: A user subscribed to the issue.
-		 */
-		nodes?: {
-			/**
-			 * Unique identifier of the subscriber.
-			 */
-			id?: string;
-			/**
-			 * Email address of the subscriber.
-			 */
-			email?: string;
-			/**
-			 * Name of the subscriber.
-			 */
-			name?: string;
-			/**
-			 * Date and time the subscriber was last updated.
-			 */
-			updatedAt?: string;
-		}[];
-	};
+		extensions?: Record<string, JSONValue>;
+	}[];
 };
 
 /**
