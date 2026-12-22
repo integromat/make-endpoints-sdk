@@ -217,7 +217,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Arbitrary call',
 		description: 'Performs an arbitrary authorized API call.',
 		context:
-			'---\nname: arbitraryCall\ndescription: Performs an arbitrary authorized API call.\n---\n\nThis Endpoint is not scoped to a single operation — it forwards an arbitrary GraphQL document (query or mutation), its variables and an optional operation name to the monday.com API, mirroring the "Execute a GraphQL Query" module.\n\nAll requests are `POST https://api.monday.com/v2`. Authentication is handled automatically via the app\'s connection. The `API-Version` header defaults to `2025-10`; override it with the API version parameter when you need a newer schema (for example `aggregate` requires `2026-04` or later). See [API versioning](https://developer.monday.com/api-reference/docs/api-versioning).\n\nExample — list the first 10 boards:\n\n```graphql\nquery ($limit: Int) { boards(limit: $limit) { id name } }\n```\n\nwith variables `{"limit": 10}` — a JSON object keyed by variable name, exactly as GraphQL expects it.\n\nThe output is the raw HTTP response: `body.data` holds the result, `body.errors` any GraphQL errors, `body.extensions.request_id` the request identifier for support. GraphQL errors and HTTP errors (rate limits, complexity budget exhaustion) are raised as endpoint errors.\n\nRefer to the [monday.com API reference](https://developer.monday.com/api-reference/reference) for available queries, mutations, arguments and response schemas.\n',
+			'---\nname: arbitraryCall\ndescription: Performs an arbitrary authorized API call.\n---\n\nThis Endpoint is not scoped to a single operation — it forwards an arbitrary GraphQL document (query or mutation), its variables and an optional operation name to the monday.com API, mirroring the "Execute a GraphQL Query" module.\n\nAll requests are `POST https://api.monday.com/v2`. Authentication is handled automatically via the app\'s connection. The `API-Version` header defaults to `2025-10`; override it with the API version parameter when you need a newer schema (for example `aggregate` requires `2026-04` or later). See [API versioning](https://developer.monday.com/api-reference/docs/api-versioning).\n\nExample — list the first 10 boards:\n\n```graphql\nquery ($limit: Int) { boards(limit: $limit) { id name } }\n```\n\nwith variables `{"limit": 10}` — a JSON object keyed by variable name, exactly as GraphQL expects it.\n\nThe output is the raw HTTP response: `body.data` holds the result, `body.errors` any GraphQL errors, `body.extensions.request_id` the request identifier for support. GraphQL errors and HTTP errors (rate limits, complexity budget exhaustion) are raised as endpoint errors.\n\nA `504` `REQUEST_TIMEOUT` error on a heavy mutation (for example `duplicate_group` or `duplicate_board` on a large board) means monday\'s gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. This endpoint cannot tell a query from a creating mutation, so it does not warn about that case itself — check monday.com before repeating such a mutation, because every repeated call can create another record. For creating calls prefer the dedicated endpoints (`duplicateGroup`, `duplicateBoard`, `duplicateItem`, `createItem`, `createGroup`, `createBoard`, …), whose timeout error says this explicitly.\n\nRefer to the [monday.com API reference](https://developer.monday.com/api-reference/reference) for available queries, mutations, arguments and response schemas.\n',
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -978,7 +978,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a board',
 		description: 'Creates a new board.',
 		context:
-			'---\nname: createBoard\ndescription: Creates a new board.\n---\n\nWraps the `create_board` mutation ([docs](https://developer.monday.com/api-reference/reference/boards)) and returns the created board.\n\n- Has an additional rate limit of 40 mutations per minute.\n- New boards contain default groups and sample items unless `empty` is `true` or a `template_id` is given.\n- `workspace_id` omitted → Main workspace. `folder_id` must belong to the target workspace.\n- Later structural changes: `createColumn`, `createGroup`, `addUsersToBoard`. Rename or re-describe with `update_board` through `arbitraryCall`.\n- Board objects carry the multi-level fields `hierarchy_type` (`classic` | `multi_level`), `access_level` and `object_type_unique_key`; each column carries `capabilities` (`calculated { function calculated_type }`, `visibility`) — populated on multi-level boards, `null` on classic boards.\n- `item_nickname` sets the item terminology of the board (returned as `item_terminology`): a `preset_type` such as `item`, or a custom `singular`/`plural` pair. Only these three fields exist on `ItemNicknameInput`.\n',
+			"---\nname: createBoard\ndescription: Creates a new board.\n---\n\nWraps the `create_board` mutation ([docs](https://developer.monday.com/api-reference/reference/boards)) and returns the created board.\n\n- Has an additional rate limit of 40 mutations per minute.\n- New boards contain default groups and sample items unless `empty` is `true` or a `template_id` is given.\n- `workspace_id` omitted → Main workspace. `folder_id` must belong to the target workspace.\n- Later structural changes: `createColumn`, `createGroup`, `addUsersToBoard`. Rename or re-describe with `update_board` through `arbitraryCall`.\n- Board objects carry the multi-level fields `hierarchy_type` (`classic` | `multi_level`), `access_level` and `object_type_unique_key`; each column carries `capabilities` (`calculated { function calculated_type }`, `visibility`) — populated on multi-level boards, `null` on classic boards.\n- `item_nickname` sets the item terminology of the board (returned as `item_terminology`): a `preset_type` such as `item`, or a custom `singular`/`plural` pair. Only these three fields exist on `ItemNicknameInput`.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another board.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -1371,7 +1371,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a column',
 		description: 'Creates a new column on a board.',
 		context:
-			'---\nname: createColumn\ndescription: Creates a new column on a board.\n---\n\nWraps the `create_column` mutation ([docs](https://developer.monday.com/api-reference/reference/columns)) and returns the created column.\n\n- `column_type` values follow the [column types reference](https://developer.monday.com/api-reference/reference/column-types-reference); read-only types such as `formula` or `auto_number` can be created but not written to.\n- `defaults` is type specific — for example status labels, dropdown options or a link default. Query `get_column_type_schema(type: <column_type>)` via `arbitraryCall` to see the accepted properties.\n- A custom `id` cannot be reused even after the column was deleted; the API rejects duplicates.\n- Requires the `boards:write` permission of the connected user; changing board structure needs board-owner rights on restricted boards.\n- `capabilities.calculated.function` controls rollup on multi-level boards (`SUM`, `MIN`, `MAX`, `MIN_MAX`, `COUNT_KEYS`, `NONE`). Omitted → default rollup for numbers/date/timeline/status columns on multi-level boards; `NONE` → no rollup. An empty object does not disable the default. See the [multi-level boards guide](https://developer.monday.com/api-reference/docs/working-with-multi-level-boards).\n',
+			"---\nname: createColumn\ndescription: Creates a new column on a board.\n---\n\nWraps the `create_column` mutation ([docs](https://developer.monday.com/api-reference/reference/columns)) and returns the created column.\n\n- `column_type` values follow the [column types reference](https://developer.monday.com/api-reference/reference/column-types-reference); read-only types such as `formula` or `auto_number` can be created but not written to.\n- `defaults` is type specific — for example status labels, dropdown options or a link default. Query `get_column_type_schema(type: <column_type>)` via `arbitraryCall` to see the accepted properties.\n- A custom `id` cannot be reused even after the column was deleted; the API rejects duplicates.\n- Requires the `boards:write` permission of the connected user; changing board structure needs board-owner rights on restricted boards.\n- `capabilities.calculated.function` controls rollup on multi-level boards (`SUM`, `MIN`, `MAX`, `MIN_MAX`, `COUNT_KEYS`, `NONE`). Omitted → default rollup for numbers/date/timeline/status columns on multi-level boards; `NONE` → no rollup. An empty object does not disable the default. See the [multi-level boards guide](https://developer.monday.com/api-reference/docs/working-with-multi-level-boards).\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another column.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -1537,7 +1537,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a group',
 		description: 'Creates a new empty group on a board.',
 		context:
-			'---\nname: createGroup\ndescription: Creates a new empty group on a board.\n---\n\nWraps the `create_group` mutation ([docs](https://developer.monday.com/api-reference/reference/groups)) and returns the created group.\n\n- Without positioning arguments the group is created at the top of the board.\n- The deprecated `position` argument is intentionally not exposed; use `relative_to` + `position_relative_method`.\n- Group colors must be one of the HEX values listed in the monday.com docs; other values are rejected.\n',
+			"---\nname: createGroup\ndescription: Creates a new empty group on a board.\n---\n\nWraps the `create_group` mutation ([docs](https://developer.monday.com/api-reference/reference/groups)) and returns the created group.\n\n- Without positioning arguments the group is created at the top of the board.\n- The deprecated `position` argument is intentionally not exposed; use `relative_to` + `position_relative_method`.\n- Group colors must be one of the HEX values listed in the monday.com docs; other values are rejected.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another group.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -1600,7 +1600,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create an item',
 		description: 'Creates a new item on a board.',
 		context:
-			'---\nname: createItem\ndescription: Creates a new item on a board.\n---\n\nWraps the `create_item` mutation ([docs](https://developer.monday.com/api-reference/reference/items)) and returns the created item with its column values.\n\n- `column_values` is keyed by column ID. Each column type has its own JSON format (e.g. `{"date4": {"date": "2024-01-31"}}`, `{"people": {"personsAndTeams": [{"id": 123, "kind": "person"}]}}`, `{"board_relation": {"item_ids": [1, 2]}}`); most types also accept a simple string. Read the board\'s columns with `getBoard` first to get column IDs and types.\n- Status/dropdown labels must exist unless `create_labels_if_missing` is `true`.\n- For subitems use `createSubitem`.\n- The item is returned with its column values (common fields `id`, `type`, `text`, `value` plus type-specific fields such as `label`, `date`, `persons_and_teams`, `linked_item_ids` plus `linked_items { id name updated_at }` for connect-boards/dependency columns, and `history[]` sessions for time-tracking columns), its group, creator, subscribers and assets; `parent_item` is `null` and `subitems` is `[]` on a new item. Updates are not included — use `listItemUpdates`.',
+			'---\nname: createItem\ndescription: Creates a new item on a board.\n---\n\nWraps the `create_item` mutation ([docs](https://developer.monday.com/api-reference/reference/items)) and returns the created item with its column values.\n\n- `column_values` is keyed by column ID. Each column type has its own JSON format (e.g. `{"date4": {"date": "2024-01-31"}}`, `{"people": {"personsAndTeams": [{"id": 123, "kind": "person"}]}}`, `{"board_relation": {"item_ids": [1, 2]}}`); most types also accept a simple string. Read the board\'s columns with `getBoard` first to get column IDs and types.\n- Status/dropdown labels must exist unless `create_labels_if_missing` is `true`.\n- For subitems use `createSubitem`.\n- The item is returned with its column values (common fields `id`, `type`, `text`, `value` plus type-specific fields such as `label`, `date`, `persons_and_teams`, `linked_item_ids` plus `linked_items { id name updated_at }` for connect-boards/dependency columns, and `history[]` sessions for time-tracking columns), its group, creator, subscribers and assets; `parent_item` is `null` and `subitems` is `[]` on a new item. Updates are not included — use `listItemUpdates`.\n- A `504` `REQUEST_TIMEOUT` error means monday\'s gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another item.\n',
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -2277,7 +2277,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a notification',
 		description: 'Sends a notification to a user about an item, board, update or reply.',
 		context:
-			"---\nname: createNotification\ndescription: Sends a notification to a user about an item, board, update or reply.\n---\n\nWraps the `create_notification` mutation ([docs](https://developer.monday.com/api-reference/reference/notification)).\n\n- The notification shows under the bell icon and, depending on the user's preferences, is also emailed. With an API-key connection it appears to come from the connected user.\n- Delivery is asynchronous, so the returned `id` cannot be used to query the notification back.\n- Requires the `notifications:write` permission.\n",
+			"---\nname: createNotification\ndescription: Sends a notification to a user about an item, board, update or reply.\n---\n\nWraps the `create_notification` mutation ([docs](https://developer.monday.com/api-reference/reference/notification)).\n\n- The notification shows under the bell icon and, depending on the user's preferences, is also emailed. With an API-key connection it appears to come from the connected user.\n- Delivery is asynchronous, so the returned `id` cannot be used to query the notification back.\n- Requires the `notifications:write` permission.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another notification.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -2364,7 +2364,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a subitem',
 		description: 'Creates a new subitem under a parent item.',
 		context:
-			"---\nname: createSubitem\ndescription: Creates a new subitem under a parent item.\n---\n\nWraps the `create_subitem` mutation ([docs](https://developer.monday.com/api-reference/reference/subitems)) and returns the created subitem.\n\n- Subitems live on a separate subitems board; `board.id` in the response is that board's ID and column IDs in `column_values` must belong to it (read them with `getBoard` on the subitems board, or from a sibling subitem via `getItem`). `parent_item.board.id` is the parent board.\n- The parent board does not need a Subitems column: the first subitem created under any of its items adds the column (and the subitems board) automatically.\n- The subitem is returned with its column values (common fields `id`, `type`, `text`, `value` plus type-specific fields such as `label`, `date`, `persons_and_teams`, `linked_item_ids` plus `linked_items { id name updated_at }` for connect-boards/dependency columns, and `history[]` sessions for time-tracking columns), its group, creator, subscribers and assets. Updates are not included — use `listItemUpdates`.\n- `subitems` is always `[]` on a new subitem; `parent_item` carries `id`, `name` and `board.id` of the parent — read the parent in full with `getItem`.\n",
+			"---\nname: createSubitem\ndescription: Creates a new subitem under a parent item.\n---\n\nWraps the `create_subitem` mutation ([docs](https://developer.monday.com/api-reference/reference/subitems)) and returns the created subitem.\n\n- Subitems live on a separate subitems board; `board.id` in the response is that board's ID and column IDs in `column_values` must belong to it (read them with `getBoard` on the subitems board, or from a sibling subitem via `getItem`). `parent_item.board.id` is the parent board.\n- The parent board does not need a Subitems column: the first subitem created under any of its items adds the column (and the subitems board) automatically.\n- The subitem is returned with its column values (common fields `id`, `type`, `text`, `value` plus type-specific fields such as `label`, `date`, `persons_and_teams`, `linked_item_ids` plus `linked_items { id name updated_at }` for connect-boards/dependency columns, and `history[]` sessions for time-tracking columns), its group, creator, subscribers and assets. Updates are not included — use `listItemUpdates`.\n- `subitems` is always `[]` on a new subitem; `parent_item` carries `id`, `name` and `board.id` of the parent — read the parent in full with `getItem`.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another subitem.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -3027,7 +3027,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create an update',
 		description: 'Posts a new update on an item, or a reply to an existing update.',
 		context:
-			'---\nname: createUpdate\ndescription: Posts a new update on an item, or a reply to an existing update.\n---\n\nWraps the `create_update` mutation ([docs](https://developer.monday.com/api-reference/reference/updates#create-update)) and returns the created update (or reply) in full.\n\n- Give `item_id` for a new update, or `parent_id` for a reply; one of them is required by the API.\n- `body` accepts HTML. Mentions must also be listed in `mentions_list` to notify the target.\n- Files are added afterwards with `add_file_to_update` (multipart upload, not available through JSON endpoints).\n- Requires the `updates:write` permission.\n',
+			"---\nname: createUpdate\ndescription: Posts a new update on an item, or a reply to an existing update.\n---\n\nWraps the `create_update` mutation ([docs](https://developer.monday.com/api-reference/reference/updates#create-update)) and returns the created update (or reply) in full.\n\n- Give `item_id` for a new update, or `parent_id` for a reply; one of them is required by the API.\n- `body` accepts HTML. Mentions must also be listed in `mentions_list` to notify the target.\n- Files are added afterwards with `add_file_to_update` (multipart upload, not available through JSON endpoints).\n- Requires the `updates:write` permission.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another update.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -3609,7 +3609,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Duplicate a board',
 		description: 'Duplicates a board with its structure and optionally its items and updates.',
 		context:
-			'---\nname: duplicateBoard\ndescription: Duplicates a board with its structure and optionally its items and updates.\n---\n\nWraps the `duplicate_board` mutation ([docs](https://developer.monday.com/api-reference/reference/boards)). Returns `{ "board": {...}, "is_async": bool }` as the API does.\n\n- Has an additional rate limit of 40 mutations per minute.\n- Duplication runs asynchronously for large boards (`is_async: true`) — the returned board may initially contain partial data; re-read it with `getBoard`.\n- When `workspace_id` points to a different workspace, `folder_id` is required.\n- Board objects carry the multi-level fields `hierarchy_type` (`classic` | `multi_level`), `access_level` and `object_type_unique_key`; each column carries `capabilities` (`calculated { function calculated_type }`, `visibility`) — populated on multi-level boards, `null` on classic boards.\n',
+			'---\nname: duplicateBoard\ndescription: Duplicates a board with its structure and optionally its items and updates.\n---\n\nWraps the `duplicate_board` mutation ([docs](https://developer.monday.com/api-reference/reference/boards)). Returns `{ "board": {...}, "is_async": bool }` as the API does.\n\n- Has an additional rate limit of 40 mutations per minute.\n- Duplication runs asynchronously for large boards (`is_async: true`) — the returned board may initially contain partial data; re-read it with `getBoard`.\n- When `workspace_id` points to a different workspace, `folder_id` is required.\n- Board objects carry the multi-level fields `hierarchy_type` (`classic` | `multi_level`), `access_level` and `object_type_unique_key`; each column carries `capabilities` (`calculated { function calculated_type }`, `visibility`) — populated on multi-level boards, `null` on classic boards.\n- A `504` `REQUEST_TIMEOUT` error means monday\'s gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another copy of the board.\n',
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -4028,7 +4028,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Duplicate a group',
 		description: 'Duplicates a group and all of its items.',
 		context:
-			'---\nname: duplicateGroup\ndescription: Duplicates a group and all of its items.\n---\n\nWraps the `duplicate_group` mutation ([docs](https://developer.monday.com/api-reference/reference/groups)) and returns the new group.\n\n- Has an additional rate limit of 40 mutations per minute.\n- All items of the source group are duplicated; duplication of large groups may complete asynchronously, so `listGroupItems` may initially return a partial list.\n',
+			"---\nname: duplicateGroup\ndescription: Duplicates a group and all of its items.\n---\n\nWraps the `duplicate_group` mutation ([docs](https://developer.monday.com/api-reference/reference/groups)) and returns the new group.\n\n- Has an additional rate limit of 40 mutations per minute.\n- All items of the source group are duplicated; duplication of large groups may complete asynchronously, so `listGroupItems` may initially return a partial list.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another copy of the group.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -4082,7 +4082,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Duplicate an item',
 		description: 'Duplicates an item and its subitems on the same board.',
 		context:
-			'---\nname: duplicateItem\ndescription: Duplicates an item and its subitems on the same board.\n---\n\nWraps the `duplicate_item` mutation ([docs](https://developer.monday.com/api-reference/reference/items)) and returns the new item.\n\n- Updates are duplicated asynchronously; read them later with `listItemUpdates`.\n- Items are returned with their column values (common fields `id`, `type`, `text`, `value` plus type-specific fields such as `label`, `date`, `persons_and_teams`, `linked_item_ids` plus `linked_items { id name updated_at }` for connect-boards/dependency columns, and `history[]` sessions for time-tracking columns), their group, creator, subscribers, assets and subitem references. Updates are not included — use `listItemUpdates`.\n- Nested `subitems` carry only `id` and `name`; `parent_item` (subitems only, `null` otherwise) carries `id`, `name` and `board.id`. Read the full objects with `getItem`.\n',
+			"---\nname: duplicateItem\ndescription: Duplicates an item and its subitems on the same board.\n---\n\nWraps the `duplicate_item` mutation ([docs](https://developer.monday.com/api-reference/reference/items)) and returns the new item.\n\n- Updates are duplicated asynchronously; read them later with `listItemUpdates`.\n- Items are returned with their column values (common fields `id`, `type`, `text`, `value` plus type-specific fields such as `label`, `date`, `persons_and_teams`, `linked_item_ids` plus `linked_items { id name updated_at }` for connect-boards/dependency columns, and `history[]` sessions for time-tracking columns), their group, creator, subscribers, assets and subitem references. Updates are not included — use `listItemUpdates`.\n- Nested `subitems` carry only `id` and `name`; `parent_item` (subitems only, `null` otherwise) carries `id`, `name` and `board.id`. Read the full objects with `getItem`.\n- A `504` `REQUEST_TIMEOUT` error means monday's gateway stopped waiting, not that the mutation failed: monday may still complete it in the background. Check monday.com before calling again, because every repeated call can create another copy of the item.\n",
 		accounts: { monday: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -12953,154 +12953,6 @@ export const definitions: EndpointDefinition[] = [
 						},
 						required: [],
 					},
-				},
-			},
-			required: [],
-		},
-	},
-	{
-		appName: 'monday',
-		appVersion: 2,
-		endpointName: 'runMondayAi',
-		label: 'Run monday.com AI',
-		description:
-			'Sends a chat conversation to monday.com AI (OpenAI-compatible chat completions) and returns the generated reply.',
-		context:
-			'---\nname: runMondayAi\ndescription: Sends a chat conversation to monday.com AI (OpenAI-compatible chat completions) and returns the generated reply.\n---\n\nWraps `POST /platform-ai-gateway/openai/v1/chat/completions` — the monday.com Models API ([docs](https://developer.monday.com/api-reference/docs/getting-started-with-the-models-api)). The request and response follow the OpenAI chat completions format; the reply is in `choices[0].message.content`.\n\n- Uses the connected user\'s monday token. Requirements: a Pro or Enterprise monday account with AI features enabled, and for app tokens the `ai:consume` scope. Consumption counts against the account\'s monday AI credits (`monday_credits_used`).\n- `model` defaults to `monday-standard`. Aliases map to current Anthropic tiers and are the stable choice; see the [supported models](https://developer.monday.com/api-reference/docs/models-api-supported-models).\n- No conversation state is kept server side — resend earlier turns in `messages` for multi-turn chats. For an agent with memory and tool use, see `runPlatformAgent`.\n- Streaming, tools/function calling, embeddings, images and audio exist on the same gateway but are not wrapped here; reach them via a direct HTTP call.\n- Errors come back as `{ "error": { "message", "type", "param", "code" } }` (OpenAI format): 401 for tokens without AI access, 400 for invalid parameters. The endpoint error message is `[status] message (code)` when a code is present.\n- Out of AI credits: **HTTP 403** `{ "error": { "message": "AI credits limit reached", "type": "permission_error", "code": "insufficient_credits" } }` → `RuntimeError` `[403] AI credits limit reached (insufficient_credits). The monday account has no AI credits left; a monday account admin has to add credits before AI calls can succeed.` — the same message `runPlatformAgent` raises for its 200 variant. Retrying without a top-up fails the same way.\n',
-		accounts: { monday: { scope: [] } },
-		annotations: {
-			readOnlyHint: false,
-			destructiveHint: false,
-			idempotentHint: false,
-			openWorldHint: true,
-		},
-		inputSchema: {
-			type: 'object',
-			properties: {
-				messages: {
-					type: 'array',
-					description:
-						'The conversation so far, in order. Put instructions in a `system` message, the request in a `user` message, and prior replies as `assistant` messages for multi-turn use.',
-					items: {
-						type: 'object',
-						description: 'A single chat message.',
-						properties: {
-							role: {
-								type: 'string',
-								description: 'Who the message is from.',
-								enum: ['system', 'user', 'assistant'],
-							},
-							content: { type: 'string', description: 'The message text.' },
-						},
-						required: ['role', 'content'],
-					},
-				},
-				model: {
-					type: 'string',
-					description:
-						'The model alias or ID. Aliases: `monday-fast`, `monday-standard` (default), `monday-powerful`. Direct vendor IDs such as `gpt-4.1` or `claude-sonnet-4-6` are also accepted; prefer aliases.',
-				},
-				temperature: {
-					type: 'number',
-					description:
-						'Sampling temperature between 0 and 2. Lower values are more focused and deterministic; higher values are more creative. Defaults to 1.',
-					minimum: 0,
-					maximum: 2,
-				},
-				max_tokens: {
-					type: 'number',
-					description:
-						'The maximum number of tokens to generate. Omit to let the model decide.',
-					minimum: 1,
-				},
-				top_p: {
-					type: 'number',
-					description:
-						'Nucleus sampling: only tokens within this cumulative probability mass are considered (0–1). Alter this or `temperature`, not both.',
-					minimum: 0,
-					maximum: 1,
-				},
-				stop: {
-					type: 'array',
-					description: 'Up to 4 sequences at which generation stops.',
-					items: { type: 'string', description: 'A stop sequence.' },
-				},
-				response_format: {
-					type: 'string',
-					description:
-						'Forces the reply to be a valid JSON object. Also ask for JSON in your messages. Omit for plain text.',
-					default: '',
-					enum: ['', 'json_object'],
-				},
-			},
-			required: ['messages'],
-		},
-		outputSchema: {
-			type: 'object',
-			properties: {
-				id: { type: 'string', description: 'The unique identifier of the completion.' },
-				object: {
-					type: 'string',
-					description: 'The object type, always `chat.completion`.',
-				},
-				created: {
-					type: 'number',
-					description: 'The Unix timestamp (seconds) of when the completion was created.',
-				},
-				model: { type: 'string', description: 'The model that generated the reply.' },
-				choices: {
-					type: 'array',
-					description: 'The generated replies. Normally one.',
-					items: {
-						type: 'object',
-						description: 'A generated reply.',
-						properties: {
-							index: { type: 'number', description: 'The index of the choice.' },
-							message: {
-								type: 'object',
-								description: 'The generated message.',
-								properties: {
-									role: {
-										type: 'string',
-										description: 'The role of the author, `assistant`.',
-									},
-									content: {
-										type: 'string',
-										description:
-											'The reply text (a JSON string when `response_format` is `json_object`).',
-									},
-								},
-								required: [],
-							},
-							finish_reason: {
-								type: 'string',
-								description:
-									'Why generation stopped: `stop` (natural end or stop sequence), `length` (max tokens reached), or `content_filter`.',
-							},
-						},
-						required: [],
-					},
-				},
-				usage: {
-					type: 'object',
-					description: 'Token usage for the request.',
-					properties: {
-						prompt_tokens: {
-							type: 'number',
-							description: 'Tokens in the input messages.',
-						},
-						completion_tokens: {
-							type: 'number',
-							description: 'Tokens in the generated reply.',
-						},
-						total_tokens: { type: 'number', description: 'Total tokens used.' },
-					},
-					required: [],
-				},
-				monday_credits_used: {
-					type: 'number',
-					description:
-						'The monday.com AI credits consumed by this request, as reported by the gateway.',
 				},
 			},
 			required: [],

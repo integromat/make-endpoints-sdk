@@ -146,22 +146,7 @@ export const definitions: EndpointDefinition[] = [
 				color: {
 					type: 'string',
 					description:
-						'Specifies the color theme used to distinguish the calendar from other calendars in a UI.',
-					default: '',
-					enum: [
-						'',
-						'auto',
-						'lightBlue',
-						'lightGreen',
-						'lightOrange',
-						'lightGray',
-						'lightYellow',
-						'lightTeal',
-						'lightPink',
-						'lightBrown',
-						'lightRed',
-						'maxColor',
-					],
+						'Specifies the color theme used to distinguish the calendar from other calendars in a UI. Possible values: `auto`, `lightBlue`, `lightGreen`, `lightOrange`, `lightGray`, `lightYellow`, `lightTeal`, `lightPink`, `lightBrown`, `lightRed`, `maxColor`.',
 				},
 				hexColor: {
 					type: 'string',
@@ -203,30 +188,15 @@ export const definitions: EndpointDefinition[] = [
 					description: 'True if the user can write to the calendar, false otherwise.',
 				},
 				allowedOnlineMeetingProviders: {
-					type: 'string',
+					type: 'array',
 					description:
-						'The online meeting service providers that can be used to create online meetings in this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
+						'The online meeting service providers that can be used to create online meetings in this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
+					items: { type: 'string', description: 'An online meeting provider.' },
 				},
 				defaultOnlineMeetingProvider: {
 					type: 'string',
 					description:
-						'The default online meeting provider for meetings sent from this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
+						'The default online meeting provider for meetings sent from this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
 				},
 				owner: {
 					type: 'object',
@@ -654,9 +624,8 @@ export const definitions: EndpointDefinition[] = [
 					properties: {
 						contentType: {
 							type: 'string',
-							description: 'The format of the body content.',
-							default: '',
-							enum: ['', 'text', 'html'],
+							description:
+								'The format of the body content. Possible values: `text`, `html`.',
 						},
 						content: { type: 'string', description: 'The content of the event body.' },
 					},
@@ -748,27 +717,23 @@ export const definitions: EndpointDefinition[] = [
 				},
 				importance: {
 					type: 'string',
-					description: 'The importance of the event.',
-					default: '',
-					enum: ['', 'low', 'normal', 'high'],
+					description:
+						'The importance of the event. Possible values: `low`, `normal`, `high`.',
 				},
 				sensitivity: {
 					type: 'string',
-					description: 'The sensitivity of the event.',
-					default: '',
-					enum: ['', 'normal', 'personal', 'private', 'confidential'],
+					description:
+						'The sensitivity of the event. Possible values: `normal`, `personal`, `private`, `confidential`.',
 				},
 				showAs: {
 					type: 'string',
-					description: 'The status to show for the event.',
-					default: '',
-					enum: ['', 'free', 'tentative', 'busy', 'oof', 'workingElsewhere', 'unknown'],
+					description:
+						'The status to show for the event. Possible values: `free`, `tentative`, `busy`, `oof`, `workingElsewhere`, `unknown`.',
 				},
 				type: {
 					type: 'string',
-					description: 'The event type. Read-only.',
-					default: '',
-					enum: ['', 'singleInstance', 'occurrence', 'exception', 'seriesMaster'],
+					description:
+						'The event type. Read-only. Possible values: `singleInstance`, `occurrence`, `exception`, `seriesMaster`.',
 				},
 				seriesMasterId: {
 					type: 'string',
@@ -786,17 +751,8 @@ export const definitions: EndpointDefinition[] = [
 							properties: {
 								type: {
 									type: 'string',
-									description: 'The recurrence pattern type.',
-									default: '',
-									enum: [
-										'',
-										'daily',
-										'weekly',
-										'absoluteMonthly',
-										'relativeMonthly',
-										'absoluteYearly',
-										'relativeYearly',
-									],
+									description:
+										'The recurrence pattern type. Possible values: `daily`, `weekly`, `absoluteMonthly`, `relativeMonthly`, `absoluteYearly`, `relativeYearly`.',
 								},
 								interval: {
 									type: 'number',
@@ -812,40 +768,20 @@ export const definitions: EndpointDefinition[] = [
 									description: 'The day of the month on which the event occurs.',
 								},
 								daysOfWeek: {
-									type: 'string',
-									description: 'The days of the week on which the event occurs.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
+									type: 'array',
+									description:
+										'The days of the week on which the event occurs. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
+									items: { type: 'string', description: 'A day of the week.' },
 								},
 								firstDayOfWeek: {
 									type: 'string',
-									description: 'The first day of the week.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
+									description:
+										'The first day of the week. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
 								},
 								index: {
 									type: 'string',
-									description: 'Specifies which instance of the days of week.',
-									default: '',
-									enum: ['', 'first', 'second', 'third', 'fourth', 'last'],
+									description:
+										'Specifies which instance of the days of week. Possible values: `first`, `second`, `third`, `fourth`, `last`.',
 								},
 							},
 							required: [],
@@ -857,9 +793,8 @@ export const definitions: EndpointDefinition[] = [
 							properties: {
 								type: {
 									type: 'string',
-									description: 'The recurrence range type.',
-									default: '',
-									enum: ['', 'endDate', 'noEnd', 'numbered'],
+									description:
+										'The recurrence range type. Possible values: `endDate`, `noEnd`, `numbered`.',
 								},
 								startDate: {
 									type: 'string',
@@ -904,21 +839,8 @@ export const definitions: EndpointDefinition[] = [
 						},
 						locationType: {
 							type: 'string',
-							description: 'The type of location. Read-only.',
-							default: '',
-							enum: [
-								'',
-								'default',
-								'conferenceRoom',
-								'homeAddress',
-								'businessAddress',
-								'geoCoordinates',
-								'streetAddress',
-								'hotel',
-								'restaurant',
-								'localBusiness',
-								'postalAddress',
-							],
+							description:
+								'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
 						},
 						uniqueId: { type: 'string', description: 'For internal use only.' },
 						uniqueIdType: { type: 'string', description: 'For internal use only.' },
@@ -1004,21 +926,8 @@ export const definitions: EndpointDefinition[] = [
 							},
 							locationType: {
 								type: 'string',
-								description: 'The type of location. Read-only.',
-								default: '',
-								enum: [
-									'',
-									'default',
-									'conferenceRoom',
-									'homeAddress',
-									'businessAddress',
-									'geoCoordinates',
-									'streetAddress',
-									'hotel',
-									'restaurant',
-									'localBusiness',
-									'postalAddress',
-								],
+								description:
+									'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
 							},
 							uniqueId: { type: 'string', description: 'For internal use only.' },
 							uniqueIdType: { type: 'string', description: 'For internal use only.' },
@@ -1093,9 +1002,8 @@ export const definitions: EndpointDefinition[] = [
 						properties: {
 							type: {
 								type: 'string',
-								description: 'The attendee type.',
-								default: '',
-								enum: ['', 'required', 'optional', 'resource'],
+								description:
+									'The attendee type. Possible values: `required`, `optional`, `resource`.',
 							},
 							emailAddress: {
 								type: 'object',
@@ -1118,17 +1026,8 @@ export const definitions: EndpointDefinition[] = [
 								properties: {
 									response: {
 										type: 'string',
-										description: 'The response type.',
-										default: '',
-										enum: [
-											'',
-											'none',
-											'organizer',
-											'tentativelyAccepted',
-											'accepted',
-											'declined',
-											'notResponded',
-										],
+										description:
+											'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 									},
 									time: {
 										type: 'string',
@@ -1208,17 +1107,8 @@ export const definitions: EndpointDefinition[] = [
 					properties: {
 						response: {
 							type: 'string',
-							description: 'The response type.',
-							default: '',
-							enum: [
-								'',
-								'none',
-								'organizer',
-								'tentativelyAccepted',
-								'accepted',
-								'declined',
-								'notResponded',
-							],
+							description:
+								'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 						},
 						time: {
 							type: 'string',
@@ -1243,15 +1133,8 @@ export const definitions: EndpointDefinition[] = [
 				},
 				onlineMeetingProvider: {
 					type: 'string',
-					description: 'The online meeting service provider.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'teamsForBusiness',
-						'skypeForBusiness',
-						'skypeForConsumer',
-					],
+					description:
+						'The online meeting service provider. Possible values: `unknown`, `teamsForBusiness`, `skypeForBusiness`, `skypeForConsumer`.',
 				},
 				onlineMeeting: {
 					type: 'object',
@@ -1393,22 +1276,7 @@ export const definitions: EndpointDefinition[] = [
 				color: {
 					type: 'string',
 					description:
-						'Specifies the color theme used to distinguish the calendar from other calendars in a UI.',
-					default: '',
-					enum: [
-						'',
-						'auto',
-						'lightBlue',
-						'lightGreen',
-						'lightOrange',
-						'lightGray',
-						'lightYellow',
-						'lightTeal',
-						'lightPink',
-						'lightBrown',
-						'lightRed',
-						'maxColor',
-					],
+						'Specifies the color theme used to distinguish the calendar from other calendars in a UI. Possible values: `auto`, `lightBlue`, `lightGreen`, `lightOrange`, `lightGray`, `lightYellow`, `lightTeal`, `lightPink`, `lightBrown`, `lightRed`, `maxColor`.',
 				},
 				hexColor: {
 					type: 'string',
@@ -1450,30 +1318,15 @@ export const definitions: EndpointDefinition[] = [
 					description: 'True if the user can write to the calendar, false otherwise.',
 				},
 				allowedOnlineMeetingProviders: {
-					type: 'string',
+					type: 'array',
 					description:
-						'The online meeting service providers that can be used to create online meetings in this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
+						'The online meeting service providers that can be used to create online meetings in this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
+					items: { type: 'string', description: 'An online meeting provider.' },
 				},
 				defaultOnlineMeetingProvider: {
 					type: 'string',
 					description:
-						'The default online meeting provider for meetings sent from this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
+						'The default online meeting provider for meetings sent from this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
 				},
 				owner: {
 					type: 'object',
@@ -1556,9 +1409,8 @@ export const definitions: EndpointDefinition[] = [
 					properties: {
 						contentType: {
 							type: 'string',
-							description: 'The format of the body content.',
-							default: '',
-							enum: ['', 'text', 'html'],
+							description:
+								'The format of the body content. Possible values: `text`, `html`.',
 						},
 						content: {
 							type: 'string',
@@ -1680,27 +1532,23 @@ export const definitions: EndpointDefinition[] = [
 				},
 				importance: {
 					type: 'string',
-					description: 'The importance of the event.',
-					default: '',
-					enum: ['', 'low', 'normal', 'high'],
+					description:
+						'The importance of the event. Possible values: `low`, `normal`, `high`.',
 				},
 				sensitivity: {
 					type: 'string',
-					description: 'The sensitivity of the event.',
-					default: '',
-					enum: ['', 'normal', 'personal', 'private', 'confidential'],
+					description:
+						'The sensitivity of the event. Possible values: `normal`, `personal`, `private`, `confidential`.',
 				},
 				showAs: {
 					type: 'string',
-					description: 'The status to show for the event.',
-					default: '',
-					enum: ['', 'free', 'tentative', 'busy', 'oof', 'workingElsewhere', 'unknown'],
+					description:
+						'The status to show for the event. Possible values: `free`, `tentative`, `busy`, `oof`, `workingElsewhere`, `unknown`.',
 				},
 				type: {
 					type: 'string',
-					description: 'The event type. Read-only.',
-					default: '',
-					enum: ['', 'singleInstance', 'occurrence', 'exception', 'seriesMaster'],
+					description:
+						'The event type. Read-only. Possible values: `singleInstance`, `occurrence`, `exception`, `seriesMaster`.',
 				},
 				seriesMasterId: {
 					type: 'string',
@@ -1718,17 +1566,8 @@ export const definitions: EndpointDefinition[] = [
 							properties: {
 								type: {
 									type: 'string',
-									description: 'The recurrence pattern type.',
-									default: '',
-									enum: [
-										'',
-										'daily',
-										'weekly',
-										'absoluteMonthly',
-										'relativeMonthly',
-										'absoluteYearly',
-										'relativeYearly',
-									],
+									description:
+										'The recurrence pattern type. Possible values: `daily`, `weekly`, `absoluteMonthly`, `relativeMonthly`, `absoluteYearly`, `relativeYearly`.',
 								},
 								interval: {
 									type: 'number',
@@ -1746,43 +1585,20 @@ export const definitions: EndpointDefinition[] = [
 										'The day of the month on which the event occurs, for monthly and yearly patterns.',
 								},
 								daysOfWeek: {
-									type: 'string',
+									type: 'array',
 									description:
-										'The days of the week on which the event occurs, for weekly and monthly patterns.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
+										'The days of the week on which the event occurs, for weekly and monthly patterns. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
+									items: { type: 'string', description: 'A day of the week.' },
 								},
 								firstDayOfWeek: {
 									type: 'string',
 									description:
-										'The first day of the week, for weekly and monthly patterns.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
+										'The first day of the week, for weekly and monthly patterns. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
 								},
 								index: {
 									type: 'string',
 									description:
-										'Specifies which instance of the days of week, for relative monthly/yearly patterns.',
-									default: '',
-									enum: ['', 'first', 'second', 'third', 'fourth', 'last'],
+										'Specifies which instance of the days of week, for relative monthly/yearly patterns. Possible values: `first`, `second`, `third`, `fourth`, `last`.',
 								},
 							},
 							required: [],
@@ -1794,9 +1610,8 @@ export const definitions: EndpointDefinition[] = [
 							properties: {
 								type: {
 									type: 'string',
-									description: 'The recurrence range type.',
-									default: '',
-									enum: ['', 'endDate', 'noEnd', 'numbered'],
+									description:
+										'The recurrence range type. Possible values: `endDate`, `noEnd`, `numbered`.',
 								},
 								startDate: {
 									type: 'string',
@@ -1850,21 +1665,8 @@ export const definitions: EndpointDefinition[] = [
 						},
 						locationType: {
 							type: 'string',
-							description: 'The type of location. Read-only.',
-							default: '',
-							enum: [
-								'',
-								'default',
-								'conferenceRoom',
-								'homeAddress',
-								'businessAddress',
-								'geoCoordinates',
-								'streetAddress',
-								'hotel',
-								'restaurant',
-								'localBusiness',
-								'postalAddress',
-							],
+							description:
+								'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
 						},
 						uniqueId: { type: 'string', description: 'For internal use only.' },
 						uniqueIdType: { type: 'string', description: 'For internal use only.' },
@@ -1951,21 +1753,8 @@ export const definitions: EndpointDefinition[] = [
 							},
 							locationType: {
 								type: 'string',
-								description: 'The type of location. Read-only.',
-								default: '',
-								enum: [
-									'',
-									'default',
-									'conferenceRoom',
-									'homeAddress',
-									'businessAddress',
-									'geoCoordinates',
-									'streetAddress',
-									'hotel',
-									'restaurant',
-									'localBusiness',
-									'postalAddress',
-								],
+								description:
+									'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
 							},
 							uniqueId: { type: 'string', description: 'For internal use only.' },
 							uniqueIdType: { type: 'string', description: 'For internal use only.' },
@@ -2040,9 +1829,8 @@ export const definitions: EndpointDefinition[] = [
 						properties: {
 							type: {
 								type: 'string',
-								description: 'The attendee type.',
-								default: '',
-								enum: ['', 'required', 'optional', 'resource'],
+								description:
+									'The attendee type. Possible values: `required`, `optional`, `resource`.',
 							},
 							emailAddress: {
 								type: 'object',
@@ -2066,17 +1854,8 @@ export const definitions: EndpointDefinition[] = [
 								properties: {
 									response: {
 										type: 'string',
-										description: 'The response type.',
-										default: '',
-										enum: [
-											'',
-											'none',
-											'organizer',
-											'tentativelyAccepted',
-											'accepted',
-											'declined',
-											'notResponded',
-										],
+										description:
+											'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 									},
 									time: {
 										type: 'string',
@@ -2157,17 +1936,8 @@ export const definitions: EndpointDefinition[] = [
 					properties: {
 						response: {
 							type: 'string',
-							description: 'The response type.',
-							default: '',
-							enum: [
-								'',
-								'none',
-								'organizer',
-								'tentativelyAccepted',
-								'accepted',
-								'declined',
-								'notResponded',
-							],
+							description:
+								'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 						},
 						time: {
 							type: 'string',
@@ -2193,15 +1963,8 @@ export const definitions: EndpointDefinition[] = [
 				},
 				onlineMeetingProvider: {
 					type: 'string',
-					description: 'The online meeting service provider. Default is unknown.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'teamsForBusiness',
-						'skypeForBusiness',
-						'skypeForConsumer',
-					],
+					description:
+						'The online meeting service provider. Default is unknown. Possible values: `unknown`, `teamsForBusiness`, `skypeForBusiness`, `skypeForConsumer`.',
 				},
 				onlineMeeting: {
 					type: 'object',
@@ -2260,7 +2023,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'List calendars',
 		description: "Returns the signed-in user's calendars.",
 		context:
-			"---\nname: listCalendars\ndescription: Returns the signed-in user's calendars.\n---\n\nReturns all of the signed-in user's [calendars](https://learn.microsoft.com/en-us/graph/api/resources/calendar),\nor the calendars in a specific calendar group when `calendarGroup` is provided.\n\nResults are paginated automatically by following the Graph `@odata.nextLink`. Use\n`top` to control the page size and `filter`/`orderby`/`select` to narrow the response.\n\nAPI reference: [List calendars](https://learn.microsoft.com/en-us/graph/api/user-list-calendars).",
+			"---\nname: listCalendars\ndescription: Returns one page of the signed-in user's calendars.\n---\n\nReturns the signed-in user's [calendars](https://learn.microsoft.com/en-us/graph/api/resources/calendar),\nor the calendars in a specific calendar group when `calendarGroup` is provided. The calendars\nare in `value`.\n\nThe call returns one page and does not follow further pages. Use `top` to set the page size\nand `filter`/`orderby`/`select` to narrow the response. When more calendars exist, the response\ncontains `@odata.nextLink`; it is absent on the last page.\n\nTo get the next page:\n\n1. Preferred: call the arbitraryCall endpoint with `method` `GET` and `url` set to everything\n   after `https://graph.microsoft.com/` in `@odata.nextLink`, unchanged. The link already carries\n   the filter, ordering, selection and paging of the original request. Microsoft Graph advises\n   using the whole link and not extracting its paging values\n   ([Paging Microsoft Graph data](https://learn.microsoft.com/en-us/graph/paging)).\n2. Alternative, only when `top` was set: call this endpoint again with the same inputs and `skip`\n   increased by `top`. Without `top`, Microsoft Graph applies its own page size, so there is no\n   known value to add to `skip`.\n\nTransformations applied to the request:\n\n- The URL is `/me/calendarGroups/{calendarGroup}/calendars` when `calendarGroup` is provided,\n  otherwise `/me/calendars`.\n- The `select` array is joined with commas into the OData `$select` parameter.\n\nAPI reference: [List calendars](https://learn.microsoft.com/en-us/graph/api/user-list-calendars).\n",
 		accounts: { azure: { scope: ['Calendars.Read'] } },
 		annotations: {
 			readOnlyHint: true,
@@ -2300,12 +2063,12 @@ export const definitions: EndpointDefinition[] = [
 				top: {
 					type: 'number',
 					description:
-						'The maximum number of calendars to return per page (OData `$top`). Additional pages are followed automatically.',
+						'The maximum number of calendars to return in this call (OData `$top`). If empty, Microsoft Graph applies its own page size. The call returns one page; if more calendars exist, the response contains `@odata.nextLink`.',
 				},
 				skip: {
 					type: 'number',
 					description:
-						'The number of calendars to skip before returning results (OData `$skip`).',
+						'The number of calendars to skip before returning results (OData `$skip`). To page this way, set `top` and increase `skip` by `top` on each call; otherwise follow `@odata.nextLink` with the arbitraryCall endpoint.',
 				},
 			},
 			required: [],
@@ -2313,108 +2076,105 @@ export const definitions: EndpointDefinition[] = [
 		outputSchema: {
 			type: 'object',
 			properties: {
-				id: { type: 'string', description: "The calendar's unique identifier. Read-only." },
-				name: { type: 'string', description: 'The calendar name.' },
-				color: {
+				'@odata.context': {
 					type: 'string',
-					description:
-						'Specifies the color theme used to distinguish the calendar from other calendars in a UI.',
-					default: '',
-					enum: [
-						'',
-						'auto',
-						'lightBlue',
-						'lightGreen',
-						'lightOrange',
-						'lightGray',
-						'lightYellow',
-						'lightTeal',
-						'lightPink',
-						'lightBrown',
-						'lightRed',
-						'maxColor',
-					],
+					description: 'The OData metadata URL that describes the response.',
 				},
-				hexColor: {
-					type: 'string',
-					description:
-						'The calendar color expressed as a hex color code. Empty if the user has never explicitly set a color. Read-only.',
-				},
-				changeKey: {
-					type: 'string',
-					description:
-						'Identifies the version of the calendar object. Changes every time the calendar is changed. Read-only.',
-				},
-				isDefaultCalendar: {
-					type: 'boolean',
-					description:
-						'True if this is the default calendar where new events are created by default, false otherwise.',
-				},
-				isRemovable: {
-					type: 'boolean',
-					description:
-						'Indicates whether this user calendar can be deleted from the user mailbox.',
-				},
-				isTallyingResponses: {
-					type: 'boolean',
-					description:
-						"Indicates whether this user calendar supports tracking of meeting responses. Only meeting invites sent from a user's primary calendar support tracking.",
-				},
-				canShare: {
-					type: 'boolean',
-					description:
-						'True if the user has permission to share the calendar, false otherwise. Only the creator of the calendar can share it.',
-				},
-				canViewPrivateItems: {
-					type: 'boolean',
-					description:
-						'True if the user can read calendar items marked private, false otherwise.',
-				},
-				canEdit: {
-					type: 'boolean',
-					description: 'True if the user can write to the calendar, false otherwise.',
-				},
-				allowedOnlineMeetingProviders: {
-					type: 'string',
-					description:
-						'The online meeting service providers that can be used to create online meetings in this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
-				},
-				defaultOnlineMeetingProvider: {
-					type: 'string',
-					description:
-						'The default online meeting provider for meetings sent from this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
-				},
-				owner: {
-					type: 'object',
-					description:
-						'The user who created or added the calendar, or the person who shared the calendar with the current user.',
-					properties: {
-						name: {
-							type: 'string',
-							description: 'The display name of the calendar owner.',
+				value: {
+					type: 'array',
+					description: 'The calendars on this page of results.',
+					items: {
+						type: 'object',
+						description: 'A calendar.',
+						properties: {
+							id: {
+								type: 'string',
+								description: "The calendar's unique identifier. Read-only.",
+							},
+							name: { type: 'string', description: 'The calendar name.' },
+							color: {
+								type: 'string',
+								description:
+									'Specifies the color theme used to distinguish the calendar from other calendars in a UI. Possible values: `auto`, `lightBlue`, `lightGreen`, `lightOrange`, `lightGray`, `lightYellow`, `lightTeal`, `lightPink`, `lightBrown`, `lightRed`, `maxColor`.',
+							},
+							hexColor: {
+								type: 'string',
+								description:
+									'The calendar color expressed as a hex color code. Empty if the user has never explicitly set a color. Read-only.',
+							},
+							changeKey: {
+								type: 'string',
+								description:
+									'Identifies the version of the calendar object. Changes every time the calendar is changed. Read-only.',
+							},
+							isDefaultCalendar: {
+								type: 'boolean',
+								description:
+									'True if this is the default calendar where new events are created by default, false otherwise.',
+							},
+							isRemovable: {
+								type: 'boolean',
+								description:
+									'Indicates whether this user calendar can be deleted from the user mailbox.',
+							},
+							isTallyingResponses: {
+								type: 'boolean',
+								description:
+									"Indicates whether this user calendar supports tracking of meeting responses. Only meeting invites sent from a user's primary calendar support tracking.",
+							},
+							canShare: {
+								type: 'boolean',
+								description:
+									'True if the user has permission to share the calendar, false otherwise. Only the creator of the calendar can share it.',
+							},
+							canViewPrivateItems: {
+								type: 'boolean',
+								description:
+									'True if the user can read calendar items marked private, false otherwise.',
+							},
+							canEdit: {
+								type: 'boolean',
+								description:
+									'True if the user can write to the calendar, false otherwise.',
+							},
+							allowedOnlineMeetingProviders: {
+								type: 'array',
+								description:
+									'The online meeting service providers that can be used to create online meetings in this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
+								items: {
+									type: 'string',
+									description: 'An online meeting provider.',
+								},
+							},
+							defaultOnlineMeetingProvider: {
+								type: 'string',
+								description:
+									'The default online meeting provider for meetings sent from this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
+							},
+							owner: {
+								type: 'object',
+								description:
+									'The user who created or added the calendar, or the person who shared the calendar with the current user.',
+								properties: {
+									name: {
+										type: 'string',
+										description: 'The display name of the calendar owner.',
+									},
+									address: {
+										type: 'string',
+										description: 'The email address of the calendar owner.',
+									},
+								},
+								required: [],
+							},
 						},
-						address: {
-							type: 'string',
-							description: 'The email address of the calendar owner.',
-						},
+						required: [],
 					},
-					required: [],
+				},
+				'@odata.nextLink': {
+					type: 'string',
+					description:
+						'The URL of the next page of results. Absent on the last page. To get the next page, pass everything after `https://graph.microsoft.com/` in this URL, unchanged, as `url` to the arbitraryCall endpoint with method `GET`; the link already carries the filter, ordering, selection and paging of this request.',
 				},
 			},
 			required: [],
@@ -2428,7 +2188,7 @@ export const definitions: EndpointDefinition[] = [
 		description:
 			"Returns a list of events in the signed-in user's mailbox or a specific calendar.",
 		context:
-			"---\nname: listEvents\ndescription: Returns a list of events in the signed-in user's mailbox or a specific calendar.\n---\n\nReturns [event](https://learn.microsoft.com/en-us/graph/api/resources/event) objects\nfrom the signed-in user's default calendar, or a specific calendar (optionally within\na calendar group) via `calendar`/`calendarGroup`.\n\nUse `filter` and `orderby` to search or sort (for example, to find events created or\nmodified after a given time), and `select` to control which properties are returned.\nThe `recurrence` property can't be used in `filter`. Results are paginated automatically\nby following the Graph `@odata.nextLink`; use `top` to control page size.\n\nAPI reference: [List events](https://learn.microsoft.com/en-us/graph/api/user-list-events).",
+			"---\nname: listEvents\ndescription: Returns one page of events in the signed-in user's mailbox or a specific calendar.\n---\n\nReturns [event](https://learn.microsoft.com/en-us/graph/api/resources/event) objects\nfrom the signed-in user's default calendar, or a specific calendar (optionally within\na calendar group) via `calendar`/`calendarGroup`. The events are in `value`.\n\nUse `filter` and `orderby` to search or sort (for example, to find events created or\nmodified after a given time), and `select` to control which properties are returned.\nThe `recurrence` property can't be used in `filter`.\n\nThe call returns one page and does not follow further pages. Use `top` to set the page size.\nWhen more events exist, the response contains `@odata.nextLink`; it is absent on the last page.\n\nTo get the next page:\n\n1. Preferred: call the arbitraryCall endpoint with `method` `GET` and `url` set to everything\n   after `https://graph.microsoft.com/` in `@odata.nextLink`, unchanged. The link already carries\n   the filter, ordering, selection and paging of the original request. Microsoft Graph advises\n   using the whole link and not extracting its paging values\n   ([Paging Microsoft Graph data](https://learn.microsoft.com/en-us/graph/paging)).\n2. Alternative, only when `top` was set: call this endpoint again with the same inputs and `skip`\n   increased by `top`. Without `top`, Microsoft Graph applies its own page size, so there is no\n   known value to add to `skip`.\n\nTransformations applied to the request:\n\n- The URL is `/me/calendarGroups/{calendarGroup}/calendars/{calendar}/events` when both\n  `calendar` and `calendarGroup` are provided, `/me/calendars/{calendar}/events` when only\n  `calendar` is provided, and `/me/events` otherwise.\n- The `select` array is joined with commas into the OData `$select` parameter.\n\nAPI reference: [List events](https://learn.microsoft.com/en-us/graph/api/user-list-events).\n",
 		accounts: { azure: { scope: ['Calendars.Read'] } },
 		annotations: {
 			readOnlyHint: true,
@@ -2473,12 +2233,12 @@ export const definitions: EndpointDefinition[] = [
 				top: {
 					type: 'number',
 					description:
-						'The maximum number of events to return per page (OData `$top`). Additional pages are followed automatically.',
+						'The maximum number of events to return in this call (OData `$top`). If empty, Microsoft Graph applies its own page size. The call returns one page; if more events exist, the response contains `@odata.nextLink`.',
 				},
 				skip: {
 					type: 'number',
 					description:
-						'The number of events to skip before returning results (OData `$skip`).',
+						'The number of events to skip before returning results (OData `$skip`). To page this way, set `top` and increase `skip` by `top` on each call; otherwise follow `@odata.nextLink` with the arbitraryCall endpoint.',
 				},
 			},
 			required: [],
@@ -2486,535 +2246,611 @@ export const definitions: EndpointDefinition[] = [
 		outputSchema: {
 			type: 'object',
 			properties: {
-				id: {
+				'@odata.context': {
 					type: 'string',
-					description: 'Unique identifier for the event. Case-sensitive. Read-only.',
+					description: 'The OData metadata URL that describes the response.',
 				},
-				iCalUId: {
-					type: 'string',
-					description:
-						'A unique identifier for an event across calendars. Different for each occurrence in a recurring series. Read-only.',
-				},
-				subject: { type: 'string', description: "The text of the event's subject line." },
-				bodyPreview: {
-					type: 'string',
-					description:
-						'The preview of the message associated with the event, in text format.',
-				},
-				body: {
-					type: 'object',
-					description:
-						'The body of the message associated with the event. Can be in HTML or text format.',
-					properties: {
-						contentType: {
-							type: 'string',
-							description: 'The format of the body content.',
-							default: '',
-							enum: ['', 'text', 'html'],
-						},
-						content: {
-							type: 'string',
-							description:
-								'The content of the event body, in the format specified by content type.',
-						},
-					},
-					required: [],
-				},
-				categories: {
+				value: {
 					type: 'array',
-					description: 'The categories associated with the event.',
-					items: {
-						type: 'string',
-						description: 'The display name of an Outlook category.',
-					},
-				},
-				changeKey: {
-					type: 'string',
-					description:
-						'Identifies the version of the event object. Changes every time the event is changed.',
-				},
-				createdDateTime: {
-					type: 'string',
-					description: 'The date and time the event was created, in UTC.',
-				},
-				lastModifiedDateTime: {
-					type: 'string',
-					description: 'The date and time the event was last modified, in UTC.',
-				},
-				start: {
-					type: 'object',
-					description:
-						'The start date, time, and time zone of the event. By default, the start time is in UTC.',
-					properties: {
-						dateTime: {
-							type: 'string',
-							description:
-								'A date and time value, for example `2017-08-29T04:00:00.0000000`.',
-						},
-						timeZone: {
-							type: 'string',
-							description:
-								'The time zone of the date/time value, for example `Pacific Standard Time`.',
-						},
-					},
-					required: [],
-				},
-				end: {
-					type: 'object',
-					description:
-						'The date, time, and time zone that the event ends. By default, the end time is in UTC.',
-					properties: {
-						dateTime: {
-							type: 'string',
-							description:
-								'A date and time value, for example `2017-08-29T05:00:00.0000000`.',
-						},
-						timeZone: {
-							type: 'string',
-							description:
-								'The time zone of the date/time value, for example `Pacific Standard Time`.',
-						},
-					},
-					required: [],
-				},
-				originalStartTimeZone: {
-					type: 'string',
-					description: 'The start time zone that was set when the event was created.',
-				},
-				originalEndTimeZone: {
-					type: 'string',
-					description: 'The end time zone that was set when the event was created.',
-				},
-				originalStart: {
-					type: 'string',
-					description:
-						"The start time of an event when it's initially created as an occurrence or exception in a recurring series.",
-				},
-				isAllDay: { type: 'boolean', description: 'True if the event lasts all day.' },
-				isCancelled: {
-					type: 'boolean',
-					description: 'True if the event has been canceled.',
-				},
-				isDraft: {
-					type: 'boolean',
-					description:
-						"True if the user has updated the meeting in Outlook but hasn't sent the updates to attendees.",
-				},
-				isOrganizer: {
-					type: 'boolean',
-					description: 'True if the calendar owner is the organizer of the event.',
-				},
-				isReminderOn: {
-					type: 'boolean',
-					description: 'True if an alert is set to remind the user of the event.',
-				},
-				reminderMinutesBeforeStart: {
-					type: 'number',
-					description:
-						'The number of minutes before the event start time that the reminder alert occurs.',
-				},
-				hasAttachments: {
-					type: 'boolean',
-					description: 'True if the event has attachments.',
-				},
-				hideAttendees: {
-					type: 'boolean',
-					description:
-						'When true, each attendee only sees themselves in the meeting request and meeting tracking list.',
-				},
-				importance: {
-					type: 'string',
-					description: 'The importance of the event.',
-					default: '',
-					enum: ['', 'low', 'normal', 'high'],
-				},
-				sensitivity: {
-					type: 'string',
-					description: 'The sensitivity of the event.',
-					default: '',
-					enum: ['', 'normal', 'personal', 'private', 'confidential'],
-				},
-				showAs: {
-					type: 'string',
-					description: 'The status to show for the event.',
-					default: '',
-					enum: ['', 'free', 'tentative', 'busy', 'oof', 'workingElsewhere', 'unknown'],
-				},
-				type: {
-					type: 'string',
-					description: 'The event type. Read-only.',
-					default: '',
-					enum: ['', 'singleInstance', 'occurrence', 'exception', 'seriesMaster'],
-				},
-				seriesMasterId: {
-					type: 'string',
-					description:
-						'The ID for the recurring series master item, if this event is part of a recurring series.',
-				},
-				recurrence: {
-					type: 'object',
-					description:
-						"The recurrence pattern for the event, if it's part of a recurring series.",
-					properties: {
-						pattern: {
-							type: 'object',
-							description: 'Describes the frequency of the recurring event.',
-							properties: {
-								type: {
-									type: 'string',
-									description: 'The recurrence pattern type.',
-									default: '',
-									enum: [
-										'',
-										'daily',
-										'weekly',
-										'absoluteMonthly',
-										'relativeMonthly',
-										'absoluteYearly',
-										'relativeYearly',
-									],
-								},
-								interval: {
-									type: 'number',
-									description: 'The number of units between occurrences.',
-								},
-								month: {
-									type: 'number',
-									description:
-										'The month in which the event occurs, for yearly patterns.',
-								},
-								dayOfMonth: {
-									type: 'number',
-									description: 'The day of the month on which the event occurs.',
-								},
-								daysOfWeek: {
-									type: 'string',
-									description: 'The days of the week on which the event occurs.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
-								},
-								firstDayOfWeek: {
-									type: 'string',
-									description: 'The first day of the week.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
-								},
-								index: {
-									type: 'string',
-									description: 'Specifies which instance of the days of week.',
-									default: '',
-									enum: ['', 'first', 'second', 'third', 'fourth', 'last'],
-								},
-							},
-							required: [],
-						},
-						range: {
-							type: 'object',
-							description:
-								'Describes the range of dates over which the recurrence pattern repeats.',
-							properties: {
-								type: {
-									type: 'string',
-									description: 'The recurrence range type.',
-									default: '',
-									enum: ['', 'endDate', 'noEnd', 'numbered'],
-								},
-								startDate: {
-									type: 'string',
-									description:
-										'The date to start applying the recurrence pattern.',
-								},
-								endDate: {
-									type: 'string',
-									description:
-										'The date to stop applying the recurrence pattern.',
-								},
-								recurrenceTimeZone: {
-									type: 'string',
-									description:
-										'Time zone used for the start/end dates of the recurrence range.',
-								},
-								numberOfOccurrences: {
-									type: 'number',
-									description: 'The number of occurrences, for a numbered range.',
-								},
-							},
-							required: [],
-						},
-					},
-					required: [],
-				},
-				cancelledOccurrences: {
-					type: 'array',
-					description:
-						'The occurrence IDs of canceled instances in a recurring series. Requires `select` to retrieve.',
-					items: {
-						type: 'string',
-						description: 'The occurrence ID of a canceled instance.',
-					},
-				},
-				location: {
-					type: 'object',
-					description: 'The location of the event.',
-					properties: {
-						displayName: {
-							type: 'string',
-							description: 'The name associated with the location.',
-						},
-						locationEmailAddress: {
-							type: 'string',
-							description: 'The optional email address of the location.',
-						},
-						locationUri: {
-							type: 'string',
-							description: 'An optional URI representing the location.',
-						},
-						locationType: {
-							type: 'string',
-							description: 'The type of location. Read-only.',
-							default: '',
-							enum: [
-								'',
-								'default',
-								'conferenceRoom',
-								'homeAddress',
-								'businessAddress',
-								'geoCoordinates',
-								'streetAddress',
-								'hotel',
-								'restaurant',
-								'localBusiness',
-								'postalAddress',
-							],
-						},
-						uniqueId: { type: 'string', description: 'For internal use only.' },
-						uniqueIdType: { type: 'string', description: 'For internal use only.' },
-						address: {
-							type: 'object',
-							description: 'The street address of the location.',
-							properties: {
-								street: {
-									type: 'string',
-									description: 'The street name portion of the address.',
-								},
-								city: {
-									type: 'string',
-									description: 'The city name portion of the address.',
-								},
-								state: {
-									type: 'string',
-									description:
-										'The state, province, or region name portion of the address.',
-								},
-								countryOrRegion: {
-									type: 'string',
-									description:
-										'The country or region name portion of the address.',
-								},
-								postalCode: {
-									type: 'string',
-									description: 'The postal code portion of the address.',
-								},
-							},
-							required: [],
-						},
-						coordinates: {
-							type: 'object',
-							description:
-								'The geographic coordinates and elevation of the location.',
-							properties: {
-								latitude: {
-									type: 'number',
-									description: 'The latitude of the location.',
-								},
-								longitude: {
-									type: 'number',
-									description: 'The longitude of the location.',
-								},
-								accuracy: {
-									type: 'number',
-									description:
-										'The accuracy, in meters, of the latitude and longitude.',
-								},
-								altitude: {
-									type: 'number',
-									description: 'The altitude of the location.',
-								},
-								altitudeAccuracy: {
-									type: 'number',
-									description: 'The accuracy, in meters, of the altitude.',
-								},
-							},
-							required: [],
-						},
-					},
-					required: [],
-				},
-				locations: {
-					type: 'array',
-					description: 'The locations where the event is held or attended from.',
+					description: 'The events on this page of results.',
 					items: {
 						type: 'object',
-						description: 'A location where the event is held or attended from.',
+						description: 'An event.',
 						properties: {
-							displayName: {
+							id: {
 								type: 'string',
-								description: 'The name associated with the location.',
+								description:
+									'Unique identifier for the event. Case-sensitive. Read-only.',
 							},
-							locationEmailAddress: {
+							iCalUId: {
 								type: 'string',
-								description: 'The optional email address of the location.',
+								description:
+									'A unique identifier for an event across calendars. Different for each occurrence in a recurring series. Read-only.',
 							},
-							locationUri: {
+							subject: {
 								type: 'string',
-								description: 'An optional URI representing the location.',
+								description: "The text of the event's subject line.",
 							},
-							locationType: {
+							bodyPreview: {
 								type: 'string',
-								description: 'The type of location. Read-only.',
-								default: '',
-								enum: [
-									'',
-									'default',
-									'conferenceRoom',
-									'homeAddress',
-									'businessAddress',
-									'geoCoordinates',
-									'streetAddress',
-									'hotel',
-									'restaurant',
-									'localBusiness',
-									'postalAddress',
-								],
+								description:
+									'The preview of the message associated with the event, in text format.',
 							},
-							uniqueId: { type: 'string', description: 'For internal use only.' },
-							uniqueIdType: { type: 'string', description: 'For internal use only.' },
-							address: {
-								type: 'object',
-								description: 'The street address of the location.',
-								properties: {
-									street: {
-										type: 'string',
-										description: 'The street name portion of the address.',
-									},
-									city: {
-										type: 'string',
-										description: 'The city name portion of the address.',
-									},
-									state: {
-										type: 'string',
-										description:
-											'The state, province, or region name portion of the address.',
-									},
-									countryOrRegion: {
-										type: 'string',
-										description:
-											'The country or region name portion of the address.',
-									},
-									postalCode: {
-										type: 'string',
-										description: 'The postal code portion of the address.',
-									},
-								},
-								required: [],
-							},
-							coordinates: {
+							body: {
 								type: 'object',
 								description:
-									'The geographic coordinates and elevation of the location.',
+									'The body of the message associated with the event. Can be in HTML or text format.',
 								properties: {
-									latitude: {
-										type: 'number',
-										description: 'The latitude of the location.',
-									},
-									longitude: {
-										type: 'number',
-										description: 'The longitude of the location.',
-									},
-									accuracy: {
-										type: 'number',
+									contentType: {
+										type: 'string',
 										description:
-											'The accuracy, in meters, of the latitude and longitude.',
+											'The format of the body content. Possible values: `text`, `html`.',
 									},
-									altitude: {
-										type: 'number',
-										description: 'The altitude of the location.',
-									},
-									altitudeAccuracy: {
-										type: 'number',
-										description: 'The accuracy, in meters, of the altitude.',
+									content: {
+										type: 'string',
+										description:
+											'The content of the event body, in the format specified by content type.',
 									},
 								},
 								required: [],
 							},
-						},
-						required: [],
-					},
-				},
-				attendees: {
-					type: 'array',
-					description: 'The collection of attendees for the event.',
-					items: {
-						type: 'object',
-						description: 'An attendee of the event.',
-						properties: {
+							categories: {
+								type: 'array',
+								description:
+									'The categories associated with the event. Each category corresponds to the display name of an Outlook category defined for the user.',
+								items: {
+									type: 'string',
+									description: 'The display name of an Outlook category.',
+								},
+							},
+							changeKey: {
+								type: 'string',
+								description:
+									'Identifies the version of the event object. Changes every time the event is changed.',
+							},
+							createdDateTime: {
+								type: 'string',
+								description: 'The date and time the event was created, in UTC.',
+							},
+							lastModifiedDateTime: {
+								type: 'string',
+								description:
+									'The date and time the event was last modified, in UTC.',
+							},
+							start: {
+								type: 'object',
+								description:
+									'The start date, time, and time zone of the event. By default, the start time is in UTC.',
+								properties: {
+									dateTime: {
+										type: 'string',
+										description:
+											'A date and time value, for example `2017-08-29T04:00:00.0000000`.',
+									},
+									timeZone: {
+										type: 'string',
+										description:
+											'The time zone of the date/time value, for example `Pacific Standard Time`.',
+									},
+								},
+								required: [],
+							},
+							end: {
+								type: 'object',
+								description:
+									'The date, time, and time zone that the event ends. By default, the end time is in UTC.',
+								properties: {
+									dateTime: {
+										type: 'string',
+										description:
+											'A date and time value, for example `2017-08-29T05:00:00.0000000`.',
+									},
+									timeZone: {
+										type: 'string',
+										description:
+											'The time zone of the date/time value, for example `Pacific Standard Time`.',
+									},
+								},
+								required: [],
+							},
+							originalStartTimeZone: {
+								type: 'string',
+								description:
+									'The start time zone that was set when the event was created. `tzone://Microsoft/Custom` indicates a legacy custom time zone set in desktop Outlook.',
+							},
+							originalEndTimeZone: {
+								type: 'string',
+								description:
+									'The end time zone that was set when the event was created. `tzone://Microsoft/Custom` indicates a legacy custom time zone set in desktop Outlook.',
+							},
+							originalStart: {
+								type: 'string',
+								description:
+									"The start time of an event when it's initially created as an occurrence or exception in a recurring series. Not returned for single-instance events.",
+							},
+							isAllDay: {
+								type: 'boolean',
+								description:
+									'True if the event lasts all day. If true, start and end times must be midnight and in the same time zone.',
+							},
+							isCancelled: {
+								type: 'boolean',
+								description: 'True if the event has been canceled.',
+							},
+							isDraft: {
+								type: 'boolean',
+								description:
+									"True if the user has updated the meeting in Outlook but hasn't sent the updates to attendees. False if all changes are sent, or if the event has no attendees.",
+							},
+							isOrganizer: {
+								type: 'boolean',
+								description:
+									"True if the calendar owner is the organizer of the event, including when a delegate organized it on the owner's behalf.",
+							},
+							isReminderOn: {
+								type: 'boolean',
+								description:
+									'True if an alert is set to remind the user of the event.',
+							},
+							reminderMinutesBeforeStart: {
+								type: 'number',
+								description:
+									'The number of minutes before the event start time that the reminder alert occurs.',
+							},
+							hasAttachments: {
+								type: 'boolean',
+								description: 'True if the event has attachments.',
+							},
+							hideAttendees: {
+								type: 'boolean',
+								description:
+									'When true, each attendee only sees themselves in the meeting request and meeting tracking list.',
+							},
+							importance: {
+								type: 'string',
+								description:
+									'The importance of the event. Possible values: `low`, `normal`, `high`.',
+							},
+							sensitivity: {
+								type: 'string',
+								description:
+									'The sensitivity of the event. Possible values: `normal`, `personal`, `private`, `confidential`.',
+							},
+							showAs: {
+								type: 'string',
+								description:
+									'The status to show for the event. Possible values: `free`, `tentative`, `busy`, `oof`, `workingElsewhere`, `unknown`.',
+							},
 							type: {
 								type: 'string',
-								description: 'The attendee type.',
-								default: '',
-								enum: ['', 'required', 'optional', 'resource'],
+								description:
+									'The event type. Read-only. Possible values: `singleInstance`, `occurrence`, `exception`, `seriesMaster`.',
 							},
-							emailAddress: {
+							seriesMasterId: {
+								type: 'string',
+								description:
+									'The ID for the recurring series master item, if this event is part of a recurring series.',
+							},
+							recurrence: {
 								type: 'object',
-								description: 'The name and SMTP address of the attendee.',
+								description:
+									"The recurrence pattern for the event, if it's part of a recurring series.",
 								properties: {
-									name: {
-										type: 'string',
-										description: 'The display name of the attendee.',
+									pattern: {
+										type: 'object',
+										description:
+											'Describes the frequency of the recurring event.',
+										properties: {
+											type: {
+												type: 'string',
+												description:
+													'The recurrence pattern type. Possible values: `daily`, `weekly`, `absoluteMonthly`, `relativeMonthly`, `absoluteYearly`, `relativeYearly`.',
+											},
+											interval: {
+												type: 'number',
+												description:
+													'The number of units between occurrences, where units are determined by the recurrence type.',
+											},
+											month: {
+												type: 'number',
+												description:
+													'The month in which the event occurs, for yearly patterns. Zero for other patterns.',
+											},
+											dayOfMonth: {
+												type: 'number',
+												description:
+													'The day of the month on which the event occurs, for monthly and yearly patterns.',
+											},
+											daysOfWeek: {
+												type: 'array',
+												description:
+													'The days of the week on which the event occurs, for weekly and monthly patterns. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
+												items: {
+													type: 'string',
+													description: 'A day of the week.',
+												},
+											},
+											firstDayOfWeek: {
+												type: 'string',
+												description:
+													'The first day of the week, for weekly and monthly patterns. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
+											},
+											index: {
+												type: 'string',
+												description:
+													'Specifies which instance of the days of week, for relative monthly/yearly patterns. Possible values: `first`, `second`, `third`, `fourth`, `last`.',
+											},
+										},
+										required: [],
 									},
-									address: {
-										type: 'string',
-										description: 'The email address of the attendee.',
+									range: {
+										type: 'object',
+										description:
+											'Describes the range of dates over which the recurrence pattern repeats.',
+										properties: {
+											type: {
+												type: 'string',
+												description:
+													'The recurrence range type. Possible values: `endDate`, `noEnd`, `numbered`.',
+											},
+											startDate: {
+												type: 'string',
+												description:
+													'The date to start applying the recurrence pattern.',
+											},
+											endDate: {
+												type: 'string',
+												description:
+													'The date to stop applying the recurrence pattern, for an end-date range.',
+											},
+											recurrenceTimeZone: {
+												type: 'string',
+												description:
+													'Time zone used for the start/end dates of the recurrence range.',
+											},
+											numberOfOccurrences: {
+												type: 'number',
+												description:
+													'The number of occurrences, for a numbered range.',
+											},
+										},
+										required: [],
 									},
 								},
 								required: [],
 							},
-							status: {
+							cancelledOccurrences: {
+								type: 'array',
+								description:
+									'The occurrence IDs of canceled instances in a recurring series, if this event is the series master. Requires `select` to retrieve; only returned when getting a series master event by ID.',
+								items: {
+									type: 'string',
+									description: 'The occurrence ID of a canceled instance.',
+								},
+							},
+							location: {
+								type: 'object',
+								description: 'The location of the event.',
+								properties: {
+									displayName: {
+										type: 'string',
+										description: 'The name associated with the location.',
+									},
+									locationEmailAddress: {
+										type: 'string',
+										description: 'The optional email address of the location.',
+									},
+									locationUri: {
+										type: 'string',
+										description: 'An optional URI representing the location.',
+									},
+									locationType: {
+										type: 'string',
+										description:
+											'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
+									},
+									uniqueId: {
+										type: 'string',
+										description: 'For internal use only.',
+									},
+									uniqueIdType: {
+										type: 'string',
+										description: 'For internal use only.',
+									},
+									address: {
+										type: 'object',
+										description: 'The street address of the location.',
+										properties: {
+											street: {
+												type: 'string',
+												description:
+													'The street name portion of the address.',
+											},
+											city: {
+												type: 'string',
+												description:
+													'The city name portion of the address.',
+											},
+											state: {
+												type: 'string',
+												description:
+													'The state, province, or region name portion of the address.',
+											},
+											countryOrRegion: {
+												type: 'string',
+												description:
+													'The country or region name portion of the address.',
+											},
+											postalCode: {
+												type: 'string',
+												description:
+													'The postal code portion of the address.',
+											},
+										},
+										required: [],
+									},
+									coordinates: {
+										type: 'object',
+										description:
+											'The geographic coordinates and elevation of the location.',
+										properties: {
+											latitude: {
+												type: 'number',
+												description: 'The latitude of the location.',
+											},
+											longitude: {
+												type: 'number',
+												description: 'The longitude of the location.',
+											},
+											accuracy: {
+												type: 'number',
+												description:
+													'The accuracy, in meters, of the latitude and longitude.',
+											},
+											altitude: {
+												type: 'number',
+												description: 'The altitude of the location.',
+											},
+											altitudeAccuracy: {
+												type: 'number',
+												description:
+													'The accuracy, in meters, of the altitude.',
+											},
+										},
+										required: [],
+									},
+								},
+								required: [],
+							},
+							locations: {
+								type: 'array',
+								description:
+									'The locations where the event is held or attended from. Always corresponds with the location field.',
+								items: {
+									type: 'object',
+									description:
+										'A location where the event is held or attended from.',
+									properties: {
+										displayName: {
+											type: 'string',
+											description: 'The name associated with the location.',
+										},
+										locationEmailAddress: {
+											type: 'string',
+											description:
+												'The optional email address of the location.',
+										},
+										locationUri: {
+											type: 'string',
+											description:
+												'An optional URI representing the location.',
+										},
+										locationType: {
+											type: 'string',
+											description:
+												'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
+										},
+										uniqueId: {
+											type: 'string',
+											description: 'For internal use only.',
+										},
+										uniqueIdType: {
+											type: 'string',
+											description: 'For internal use only.',
+										},
+										address: {
+											type: 'object',
+											description: 'The street address of the location.',
+											properties: {
+												street: {
+													type: 'string',
+													description:
+														'The street name portion of the address.',
+												},
+												city: {
+													type: 'string',
+													description:
+														'The city name portion of the address.',
+												},
+												state: {
+													type: 'string',
+													description:
+														'The state, province, or region name portion of the address.',
+												},
+												countryOrRegion: {
+													type: 'string',
+													description:
+														'The country or region name portion of the address.',
+												},
+												postalCode: {
+													type: 'string',
+													description:
+														'The postal code portion of the address.',
+												},
+											},
+											required: [],
+										},
+										coordinates: {
+											type: 'object',
+											description:
+												'The geographic coordinates and elevation of the location.',
+											properties: {
+												latitude: {
+													type: 'number',
+													description: 'The latitude of the location.',
+												},
+												longitude: {
+													type: 'number',
+													description: 'The longitude of the location.',
+												},
+												accuracy: {
+													type: 'number',
+													description:
+														'The accuracy, in meters, of the latitude and longitude.',
+												},
+												altitude: {
+													type: 'number',
+													description: 'The altitude of the location.',
+												},
+												altitudeAccuracy: {
+													type: 'number',
+													description:
+														'The accuracy, in meters, of the altitude.',
+												},
+											},
+											required: [],
+										},
+									},
+									required: [],
+								},
+							},
+							attendees: {
+								type: 'array',
+								description: 'The collection of attendees for the event.',
+								items: {
+									type: 'object',
+									description: 'An attendee of the event.',
+									properties: {
+										type: {
+											type: 'string',
+											description:
+												'The attendee type. Possible values: `required`, `optional`, `resource`.',
+										},
+										emailAddress: {
+											type: 'object',
+											description:
+												'The name and SMTP address of the attendee.',
+											properties: {
+												name: {
+													type: 'string',
+													description:
+														'The display name of the attendee.',
+												},
+												address: {
+													type: 'string',
+													description:
+														'The email address of the attendee.',
+												},
+											},
+											required: [],
+										},
+										status: {
+											type: 'object',
+											description:
+												"The attendee's response for the event and the date/time the response was sent.",
+											properties: {
+												response: {
+													type: 'string',
+													description:
+														'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
+												},
+												time: {
+													type: 'string',
+													description:
+														'The date and time the response was returned.',
+												},
+											},
+											required: [],
+										},
+										proposedNewTime: {
+											type: 'object',
+											description:
+												'An alternate date/time proposed by the attendee for the meeting to start and end, if one was proposed.',
+											properties: {
+												start: {
+													type: 'object',
+													description:
+														'The proposed start date, time, and time zone.',
+													properties: {
+														dateTime: {
+															type: 'string',
+															description:
+																'The proposed start date and time.',
+														},
+														timeZone: {
+															type: 'string',
+															description:
+																'The time zone of the proposed start.',
+														},
+													},
+													required: [],
+												},
+												end: {
+													type: 'object',
+													description:
+														'The proposed end date, time, and time zone.',
+													properties: {
+														dateTime: {
+															type: 'string',
+															description:
+																'The proposed end date and time.',
+														},
+														timeZone: {
+															type: 'string',
+															description:
+																'The time zone of the proposed end.',
+														},
+													},
+													required: [],
+												},
+											},
+											required: [],
+										},
+									},
+									required: [],
+								},
+							},
+							organizer: {
+								type: 'object',
+								description: 'The organizer of the event.',
+								properties: {
+									emailAddress: {
+										type: 'object',
+										description: 'The name and SMTP address of the organizer.',
+										properties: {
+											name: {
+												type: 'string',
+												description: 'The display name of the organizer.',
+											},
+											address: {
+												type: 'string',
+												description: 'The email address of the organizer.',
+											},
+										},
+										required: [],
+									},
+								},
+								required: [],
+							},
+							responseStatus: {
 								type: 'object',
 								description:
-									"The attendee's response for the event and the date/time the response was sent.",
+									'The type of response the calendar owner sent in response to the event, and when.',
 								properties: {
 									response: {
 										type: 'string',
-										description: 'The response type.',
-										default: '',
-										enum: [
-											'',
-											'none',
-											'organizer',
-											'tentativelyAccepted',
-											'accepted',
-											'declined',
-											'notResponded',
-										],
+										description:
+											'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 									},
 									time: {
 										type: 'string',
@@ -3023,167 +2859,88 @@ export const definitions: EndpointDefinition[] = [
 								},
 								required: [],
 							},
-							proposedNewTime: {
+							responseRequested: {
+								type: 'boolean',
+								description:
+									'Default is true, meaning the organizer would like an invitee to send a response to the event.',
+							},
+							allowNewTimeProposals: {
+								type: 'boolean',
+								description:
+									'True if the meeting organizer allows invitees to propose a new time when responding. Default is true.',
+							},
+							isOnlineMeeting: {
+								type: 'boolean',
+								description:
+									'True if this event has online meeting information. Default is false.',
+							},
+							onlineMeetingProvider: {
+								type: 'string',
+								description:
+									'The online meeting service provider. Default is unknown. Possible values: `unknown`, `teamsForBusiness`, `skypeForBusiness`, `skypeForConsumer`.',
+							},
+							onlineMeeting: {
 								type: 'object',
 								description:
-									'An alternate date/time proposed by the attendee for the meeting.',
+									'Details for an attendee to join the meeting online. Read-only; set by the server once online-meeting properties are configured.',
 								properties: {
-									start: {
-										type: 'object',
-										description:
-											'The proposed start date, time, and time zone.',
-										properties: {
-											dateTime: {
-												type: 'string',
-												description: 'The proposed start date and time.',
-											},
-											timeZone: {
-												type: 'string',
-												description: 'The time zone of the proposed start.',
-											},
-										},
-										required: [],
+									joinUrl: {
+										type: 'string',
+										description: 'The URL used to join the online meeting.',
 									},
-									end: {
-										type: 'object',
-										description: 'The proposed end date, time, and time zone.',
-										properties: {
-											dateTime: {
-												type: 'string',
-												description: 'The proposed end date and time.',
-											},
-											timeZone: {
-												type: 'string',
-												description: 'The time zone of the proposed end.',
-											},
+									conferenceId: {
+										type: 'string',
+										description: 'The ID of the conference.',
+									},
+									tollNumber: {
+										type: 'string',
+										description:
+											'The toll number used to dial in to the meeting.',
+									},
+									tollFreeNumbers: {
+										type: 'array',
+										description:
+											'The toll-free numbers used to dial in to the meeting.',
+										items: {
+											type: 'string',
+											description: 'A toll-free dial-in number.',
 										},
-										required: [],
+									},
+									quickDial: {
+										type: 'string',
+										description:
+											'The pre-formatted quick-dial number for dialing in to the meeting.',
+									},
+									joinLanguage: {
+										type: 'string',
+										description:
+											'The language in which the join instructions are presented.',
 									},
 								},
 								required: [],
+							},
+							onlineMeetingUrl: {
+								type: 'string',
+								description:
+									'A URL for an online meeting, set only when the organizer specified in Outlook that the event is an online meeting. Read-only. Deprecated by Microsoft in favor of `onlineMeeting.joinUrl`.',
+							},
+							webLink: {
+								type: 'string',
+								description: 'The URL to open the event in Outlook on the web.',
+							},
+							transactionId: {
+								type: 'string',
+								description:
+									'A custom identifier specified by a client app to avoid redundant event creation on retries. Only returned if the app set it when creating the event.',
 							},
 						},
 						required: [],
 					},
 				},
-				organizer: {
-					type: 'object',
-					description: 'The organizer of the event.',
-					properties: {
-						emailAddress: {
-							type: 'object',
-							description: 'The name and SMTP address of the organizer.',
-							properties: {
-								name: {
-									type: 'string',
-									description: 'The display name of the organizer.',
-								},
-								address: {
-									type: 'string',
-									description: 'The email address of the organizer.',
-								},
-							},
-							required: [],
-						},
-					},
-					required: [],
-				},
-				responseStatus: {
-					type: 'object',
-					description:
-						'The type of response the calendar owner sent in response to the event, and when.',
-					properties: {
-						response: {
-							type: 'string',
-							description: 'The response type.',
-							default: '',
-							enum: [
-								'',
-								'none',
-								'organizer',
-								'tentativelyAccepted',
-								'accepted',
-								'declined',
-								'notResponded',
-							],
-						},
-						time: {
-							type: 'string',
-							description: 'The date and time the response was returned.',
-						},
-					},
-					required: [],
-				},
-				responseRequested: {
-					type: 'boolean',
-					description:
-						'Default is true, meaning the organizer would like an invitee to send a response to the event.',
-				},
-				allowNewTimeProposals: {
-					type: 'boolean',
-					description:
-						'True if the meeting organizer allows invitees to propose a new time when responding.',
-				},
-				isOnlineMeeting: {
-					type: 'boolean',
-					description: 'True if this event has online meeting information.',
-				},
-				onlineMeetingProvider: {
-					type: 'string',
-					description: 'The online meeting service provider.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'teamsForBusiness',
-						'skypeForBusiness',
-						'skypeForConsumer',
-					],
-				},
-				onlineMeeting: {
-					type: 'object',
-					description: 'Details for an attendee to join the meeting online. Read-only.',
-					properties: {
-						joinUrl: {
-							type: 'string',
-							description: 'The URL used to join the online meeting.',
-						},
-						conferenceId: { type: 'string', description: 'The ID of the conference.' },
-						tollNumber: {
-							type: 'string',
-							description: 'The toll number used to dial in to the meeting.',
-						},
-						tollFreeNumbers: {
-							type: 'array',
-							description: 'The toll-free numbers used to dial in to the meeting.',
-							items: { type: 'string', description: 'A toll-free dial-in number.' },
-						},
-						quickDial: {
-							type: 'string',
-							description:
-								'The pre-formatted quick-dial number for dialing in to the meeting.',
-						},
-						joinLanguage: {
-							type: 'string',
-							description:
-								'The language in which the join instructions are presented.',
-						},
-					},
-					required: [],
-				},
-				onlineMeetingUrl: {
+				'@odata.nextLink': {
 					type: 'string',
 					description:
-						'A URL for an online meeting. Read-only. Deprecated by Microsoft in favor of `onlineMeeting.joinUrl`.',
-				},
-				webLink: {
-					type: 'string',
-					description: 'The URL to open the event in Outlook on the web.',
-				},
-				transactionId: {
-					type: 'string',
-					description:
-						'A custom identifier specified by a client app to avoid redundant event creation on retries.',
+						'The URL of the next page of results. Absent on the last page. To get the next page, pass everything after `https://graph.microsoft.com/` in this URL, unchanged, as `url` to the arbitraryCall endpoint with method `GET`; the link already carries the filter, ordering, selection and paging of this request.',
 				},
 			},
 			required: [],
@@ -3252,22 +3009,7 @@ export const definitions: EndpointDefinition[] = [
 				color: {
 					type: 'string',
 					description:
-						'Specifies the color theme used to distinguish the calendar from other calendars in a UI.',
-					default: '',
-					enum: [
-						'',
-						'auto',
-						'lightBlue',
-						'lightGreen',
-						'lightOrange',
-						'lightGray',
-						'lightYellow',
-						'lightTeal',
-						'lightPink',
-						'lightBrown',
-						'lightRed',
-						'maxColor',
-					],
+						'Specifies the color theme used to distinguish the calendar from other calendars in a UI. Possible values: `auto`, `lightBlue`, `lightGreen`, `lightOrange`, `lightGray`, `lightYellow`, `lightTeal`, `lightPink`, `lightBrown`, `lightRed`, `maxColor`.',
 				},
 				hexColor: {
 					type: 'string',
@@ -3309,30 +3051,15 @@ export const definitions: EndpointDefinition[] = [
 					description: 'True if the user can write to the calendar, false otherwise.',
 				},
 				allowedOnlineMeetingProviders: {
-					type: 'string',
+					type: 'array',
 					description:
-						'The online meeting service providers that can be used to create online meetings in this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
+						'The online meeting service providers that can be used to create online meetings in this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
+					items: { type: 'string', description: 'An online meeting provider.' },
 				},
 				defaultOnlineMeetingProvider: {
 					type: 'string',
 					description:
-						'The default online meeting provider for meetings sent from this calendar.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'skypeForBusiness',
-						'skypeForConsumer',
-						'teamsForBusiness',
-					],
+						'The default online meeting provider for meetings sent from this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.',
 				},
 				owner: {
 					type: 'object',
@@ -3752,9 +3479,8 @@ export const definitions: EndpointDefinition[] = [
 					properties: {
 						contentType: {
 							type: 'string',
-							description: 'The format of the body content.',
-							default: '',
-							enum: ['', 'text', 'html'],
+							description:
+								'The format of the body content. Possible values: `text`, `html`.',
 						},
 						content: { type: 'string', description: 'The content of the event body.' },
 					},
@@ -3846,27 +3572,23 @@ export const definitions: EndpointDefinition[] = [
 				},
 				importance: {
 					type: 'string',
-					description: 'The importance of the event.',
-					default: '',
-					enum: ['', 'low', 'normal', 'high'],
+					description:
+						'The importance of the event. Possible values: `low`, `normal`, `high`.',
 				},
 				sensitivity: {
 					type: 'string',
-					description: 'The sensitivity of the event.',
-					default: '',
-					enum: ['', 'normal', 'personal', 'private', 'confidential'],
+					description:
+						'The sensitivity of the event. Possible values: `normal`, `personal`, `private`, `confidential`.',
 				},
 				showAs: {
 					type: 'string',
-					description: 'The status to show for the event.',
-					default: '',
-					enum: ['', 'free', 'tentative', 'busy', 'oof', 'workingElsewhere', 'unknown'],
+					description:
+						'The status to show for the event. Possible values: `free`, `tentative`, `busy`, `oof`, `workingElsewhere`, `unknown`.',
 				},
 				type: {
 					type: 'string',
-					description: 'The event type. Read-only.',
-					default: '',
-					enum: ['', 'singleInstance', 'occurrence', 'exception', 'seriesMaster'],
+					description:
+						'The event type. Read-only. Possible values: `singleInstance`, `occurrence`, `exception`, `seriesMaster`.',
 				},
 				seriesMasterId: {
 					type: 'string',
@@ -3884,17 +3606,8 @@ export const definitions: EndpointDefinition[] = [
 							properties: {
 								type: {
 									type: 'string',
-									description: 'The recurrence pattern type.',
-									default: '',
-									enum: [
-										'',
-										'daily',
-										'weekly',
-										'absoluteMonthly',
-										'relativeMonthly',
-										'absoluteYearly',
-										'relativeYearly',
-									],
+									description:
+										'The recurrence pattern type. Possible values: `daily`, `weekly`, `absoluteMonthly`, `relativeMonthly`, `absoluteYearly`, `relativeYearly`.',
 								},
 								interval: {
 									type: 'number',
@@ -3910,40 +3623,20 @@ export const definitions: EndpointDefinition[] = [
 									description: 'The day of the month on which the event occurs.',
 								},
 								daysOfWeek: {
-									type: 'string',
-									description: 'The days of the week on which the event occurs.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
+									type: 'array',
+									description:
+										'The days of the week on which the event occurs. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
+									items: { type: 'string', description: 'A day of the week.' },
 								},
 								firstDayOfWeek: {
 									type: 'string',
-									description: 'The first day of the week.',
-									default: '',
-									enum: [
-										'',
-										'sunday',
-										'monday',
-										'tuesday',
-										'wednesday',
-										'thursday',
-										'friday',
-										'saturday',
-									],
+									description:
+										'The first day of the week. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.',
 								},
 								index: {
 									type: 'string',
-									description: 'Specifies which instance of the days of week.',
-									default: '',
-									enum: ['', 'first', 'second', 'third', 'fourth', 'last'],
+									description:
+										'Specifies which instance of the days of week. Possible values: `first`, `second`, `third`, `fourth`, `last`.',
 								},
 							},
 							required: [],
@@ -3955,9 +3648,8 @@ export const definitions: EndpointDefinition[] = [
 							properties: {
 								type: {
 									type: 'string',
-									description: 'The recurrence range type.',
-									default: '',
-									enum: ['', 'endDate', 'noEnd', 'numbered'],
+									description:
+										'The recurrence range type. Possible values: `endDate`, `noEnd`, `numbered`.',
 								},
 								startDate: {
 									type: 'string',
@@ -4002,21 +3694,8 @@ export const definitions: EndpointDefinition[] = [
 						},
 						locationType: {
 							type: 'string',
-							description: 'The type of location. Read-only.',
-							default: '',
-							enum: [
-								'',
-								'default',
-								'conferenceRoom',
-								'homeAddress',
-								'businessAddress',
-								'geoCoordinates',
-								'streetAddress',
-								'hotel',
-								'restaurant',
-								'localBusiness',
-								'postalAddress',
-							],
+							description:
+								'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
 						},
 						uniqueId: { type: 'string', description: 'For internal use only.' },
 						uniqueIdType: { type: 'string', description: 'For internal use only.' },
@@ -4102,21 +3781,8 @@ export const definitions: EndpointDefinition[] = [
 							},
 							locationType: {
 								type: 'string',
-								description: 'The type of location. Read-only.',
-								default: '',
-								enum: [
-									'',
-									'default',
-									'conferenceRoom',
-									'homeAddress',
-									'businessAddress',
-									'geoCoordinates',
-									'streetAddress',
-									'hotel',
-									'restaurant',
-									'localBusiness',
-									'postalAddress',
-								],
+								description:
+									'The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.',
 							},
 							uniqueId: { type: 'string', description: 'For internal use only.' },
 							uniqueIdType: { type: 'string', description: 'For internal use only.' },
@@ -4191,9 +3857,8 @@ export const definitions: EndpointDefinition[] = [
 						properties: {
 							type: {
 								type: 'string',
-								description: 'The attendee type.',
-								default: '',
-								enum: ['', 'required', 'optional', 'resource'],
+								description:
+									'The attendee type. Possible values: `required`, `optional`, `resource`.',
 							},
 							emailAddress: {
 								type: 'object',
@@ -4216,17 +3881,8 @@ export const definitions: EndpointDefinition[] = [
 								properties: {
 									response: {
 										type: 'string',
-										description: 'The response type.',
-										default: '',
-										enum: [
-											'',
-											'none',
-											'organizer',
-											'tentativelyAccepted',
-											'accepted',
-											'declined',
-											'notResponded',
-										],
+										description:
+											'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 									},
 									time: {
 										type: 'string',
@@ -4306,17 +3962,8 @@ export const definitions: EndpointDefinition[] = [
 					properties: {
 						response: {
 							type: 'string',
-							description: 'The response type.',
-							default: '',
-							enum: [
-								'',
-								'none',
-								'organizer',
-								'tentativelyAccepted',
-								'accepted',
-								'declined',
-								'notResponded',
-							],
+							description:
+								'The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.',
 						},
 						time: {
 							type: 'string',
@@ -4341,15 +3988,8 @@ export const definitions: EndpointDefinition[] = [
 				},
 				onlineMeetingProvider: {
 					type: 'string',
-					description: 'The online meeting service provider.',
-					default: '',
-					enum: [
-						'',
-						'unknown',
-						'teamsForBusiness',
-						'skypeForBusiness',
-						'skypeForConsumer',
-					],
+					description:
+						'The online meeting service provider. Possible values: `unknown`, `teamsForBusiness`, `skypeForBusiness`, `skypeForConsumer`.',
 				},
 				onlineMeeting: {
 					type: 'object',

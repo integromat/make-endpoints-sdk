@@ -73,6 +73,9 @@ import { definitions as storyblokV1Definitions } from './storyblok/v1/_definitio
 import { definitions as stripeV1Definitions } from './stripe/v1/_definitions.ts';
 import { definitions as tallyV1Definitions } from './tally/v1/_definitions.ts';
 import { definitions as telegramV1Definitions } from './telegram/v1/_definitions.ts';
+import { definitions as tiktokConversionsV1Definitions } from './tiktok-conversions/v1/_definitions.ts';
+import { definitions as tiktokLeadFormsV1Definitions } from './tiktok-lead-forms/v1/_definitions.ts';
+import { definitions as tiktokReportsV1Definitions } from './tiktok-reports/v1/_definitions.ts';
 import { definitions as todoistV3Definitions } from './todoist/v3/_definitions.ts';
 import { definitions as trelloV4Definitions } from './trello/v4/_definitions.ts';
 import { definitions as twilioV2Definitions } from './twilio/v2/_definitions.ts';
@@ -155,6 +158,9 @@ export const definitions: EndpointDefinition[] = [
 	...stripeV1Definitions,
 	...tallyV1Definitions,
 	...telegramV1Definitions,
+	...tiktokConversionsV1Definitions,
+	...tiktokLeadFormsV1Definitions,
+	...tiktokReportsV1Definitions,
 	...todoistV3Definitions,
 	...trelloV4Definitions,
 	...twilioV2Definitions,

@@ -296,9 +296,9 @@ export type UpdateEventOutput = {
 	 */
 	body?: {
 		/**
-		 * The format of the body content.
+		 * The format of the body content. Possible values: `text`, `html`.
 		 */
-		contentType?: '' | 'text' | 'html';
+		contentType?: string;
 		/**
 		 * The content of the event body.
 		 */
@@ -389,21 +389,21 @@ export type UpdateEventOutput = {
 	 */
 	hideAttendees?: boolean;
 	/**
-	 * The importance of the event.
+	 * The importance of the event. Possible values: `low`, `normal`, `high`.
 	 */
-	importance?: '' | 'low' | 'normal' | 'high';
+	importance?: string;
 	/**
-	 * The sensitivity of the event.
+	 * The sensitivity of the event. Possible values: `normal`, `personal`, `private`, `confidential`.
 	 */
-	sensitivity?: '' | 'normal' | 'personal' | 'private' | 'confidential';
+	sensitivity?: string;
 	/**
-	 * The status to show for the event.
+	 * The status to show for the event. Possible values: `free`, `tentative`, `busy`, `oof`, `workingElsewhere`, `unknown`.
 	 */
-	showAs?: '' | 'free' | 'tentative' | 'busy' | 'oof' | 'workingElsewhere' | 'unknown';
+	showAs?: string;
 	/**
-	 * The event type. Read-only.
+	 * The event type. Read-only. Possible values: `singleInstance`, `occurrence`, `exception`, `seriesMaster`.
 	 */
-	type?: '' | 'singleInstance' | 'occurrence' | 'exception' | 'seriesMaster';
+	type?: string;
 	/**
 	 * The ID for the recurring series master item, if this event is part of a recurring series.
 	 */
@@ -417,16 +417,9 @@ export type UpdateEventOutput = {
 		 */
 		pattern?: {
 			/**
-			 * The recurrence pattern type.
+			 * The recurrence pattern type. Possible values: `daily`, `weekly`, `absoluteMonthly`, `relativeMonthly`, `absoluteYearly`, `relativeYearly`.
 			 */
-			type?:
-				| ''
-				| 'daily'
-				| 'weekly'
-				| 'absoluteMonthly'
-				| 'relativeMonthly'
-				| 'absoluteYearly'
-				| 'relativeYearly';
+			type?: string;
 			/**
 			 * The number of units between occurrences.
 			 */
@@ -440,42 +433,28 @@ export type UpdateEventOutput = {
 			 */
 			dayOfMonth?: number;
 			/**
-			 * The days of the week on which the event occurs.
+			 * The days of the week on which the event occurs. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.
+			 *
+			 * Items: A day of the week.
 			 */
-			daysOfWeek?:
-				| ''
-				| 'sunday'
-				| 'monday'
-				| 'tuesday'
-				| 'wednesday'
-				| 'thursday'
-				| 'friday'
-				| 'saturday';
+			daysOfWeek?: string[];
 			/**
-			 * The first day of the week.
+			 * The first day of the week. Possible values: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`.
 			 */
-			firstDayOfWeek?:
-				| ''
-				| 'sunday'
-				| 'monday'
-				| 'tuesday'
-				| 'wednesday'
-				| 'thursday'
-				| 'friday'
-				| 'saturday';
+			firstDayOfWeek?: string;
 			/**
-			 * Specifies which instance of the days of week.
+			 * Specifies which instance of the days of week. Possible values: `first`, `second`, `third`, `fourth`, `last`.
 			 */
-			index?: '' | 'first' | 'second' | 'third' | 'fourth' | 'last';
+			index?: string;
 		};
 		/**
 		 * Describes the range of dates over which the recurrence pattern repeats.
 		 */
 		range?: {
 			/**
-			 * The recurrence range type.
+			 * The recurrence range type. Possible values: `endDate`, `noEnd`, `numbered`.
 			 */
-			type?: '' | 'endDate' | 'noEnd' | 'numbered';
+			type?: string;
 			/**
 			 * The date to start applying the recurrence pattern.
 			 */
@@ -511,20 +490,9 @@ export type UpdateEventOutput = {
 		 */
 		locationUri?: string;
 		/**
-		 * The type of location. Read-only.
+		 * The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.
 		 */
-		locationType?:
-			| ''
-			| 'default'
-			| 'conferenceRoom'
-			| 'homeAddress'
-			| 'businessAddress'
-			| 'geoCoordinates'
-			| 'streetAddress'
-			| 'hotel'
-			| 'restaurant'
-			| 'localBusiness'
-			| 'postalAddress';
+		locationType?: string;
 		/**
 		 * For internal use only.
 		 */
@@ -603,20 +571,9 @@ export type UpdateEventOutput = {
 		 */
 		locationUri?: string;
 		/**
-		 * The type of location. Read-only.
+		 * The type of location. Read-only. Possible values: `default`, `conferenceRoom`, `homeAddress`, `businessAddress`, `geoCoordinates`, `streetAddress`, `hotel`, `restaurant`, `localBusiness`, `postalAddress`.
 		 */
-		locationType?:
-			| ''
-			| 'default'
-			| 'conferenceRoom'
-			| 'homeAddress'
-			| 'businessAddress'
-			| 'geoCoordinates'
-			| 'streetAddress'
-			| 'hotel'
-			| 'restaurant'
-			| 'localBusiness'
-			| 'postalAddress';
+		locationType?: string;
 		/**
 		 * For internal use only.
 		 */
@@ -683,9 +640,9 @@ export type UpdateEventOutput = {
 	 */
 	attendees?: {
 		/**
-		 * The attendee type.
+		 * The attendee type. Possible values: `required`, `optional`, `resource`.
 		 */
-		type?: '' | 'required' | 'optional' | 'resource';
+		type?: string;
 		/**
 		 * The name and SMTP address of the attendee.
 		 */
@@ -704,16 +661,9 @@ export type UpdateEventOutput = {
 		 */
 		status?: {
 			/**
-			 * The response type.
+			 * The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.
 			 */
-			response?:
-				| ''
-				| 'none'
-				| 'organizer'
-				| 'tentativelyAccepted'
-				| 'accepted'
-				| 'declined'
-				| 'notResponded';
+			response?: string;
 			/**
 			 * The date and time the response was returned.
 			 */
@@ -774,16 +724,9 @@ export type UpdateEventOutput = {
 	 */
 	responseStatus?: {
 		/**
-		 * The response type.
+		 * The response type. Possible values: `none`, `organizer`, `tentativelyAccepted`, `accepted`, `declined`, `notResponded`.
 		 */
-		response?:
-			| ''
-			| 'none'
-			| 'organizer'
-			| 'tentativelyAccepted'
-			| 'accepted'
-			| 'declined'
-			| 'notResponded';
+		response?: string;
 		/**
 		 * The date and time the response was returned.
 		 */
@@ -802,14 +745,9 @@ export type UpdateEventOutput = {
 	 */
 	isOnlineMeeting?: boolean;
 	/**
-	 * The online meeting service provider.
+	 * The online meeting service provider. Possible values: `unknown`, `teamsForBusiness`, `skypeForBusiness`, `skypeForConsumer`.
 	 */
-	onlineMeetingProvider?:
-		| ''
-		| 'unknown'
-		| 'teamsForBusiness'
-		| 'skypeForBusiness'
-		| 'skypeForConsumer';
+	onlineMeetingProvider?: string;
 	/**
 	 * Details for an attendee to join the meeting online. Read-only.
 	 */

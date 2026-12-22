@@ -73,6 +73,9 @@ import { endpoints as storyblokEndpoints } from './storyblok/_catalog.ts';
 import { endpoints as stripeEndpoints } from './stripe/_catalog.ts';
 import { endpoints as tallyEndpoints } from './tally/_catalog.ts';
 import { endpoints as telegramEndpoints } from './telegram/_catalog.ts';
+import { endpoints as tiktokConversionsEndpoints } from './tiktok-conversions/_catalog.ts';
+import { endpoints as tiktokLeadFormsEndpoints } from './tiktok-lead-forms/_catalog.ts';
+import { endpoints as tiktokReportsEndpoints } from './tiktok-reports/_catalog.ts';
 import { endpoints as todoistEndpoints } from './todoist/_catalog.ts';
 import { endpoints as trelloEndpoints } from './trello/_catalog.ts';
 import { endpoints as twilioEndpoints } from './twilio/_catalog.ts';
@@ -156,6 +159,9 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		stripe: stripeEndpoints(endpointCaller),
 		tally: tallyEndpoints(endpointCaller),
 		telegram: telegramEndpoints(endpointCaller),
+		tiktokConversions: tiktokConversionsEndpoints(endpointCaller),
+		tiktokLeadForms: tiktokLeadFormsEndpoints(endpointCaller),
+		tiktokReports: tiktokReportsEndpoints(endpointCaller),
 		todoist: todoistEndpoints(endpointCaller),
 		trello: trelloEndpoints(endpointCaller),
 		twilio: twilioEndpoints(endpointCaller),

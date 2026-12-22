@@ -511,7 +511,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create an execution',
 		description: 'Starts a Studio Flow execution.',
 		context:
-			'---\nname: createExecution\ndescription: Starts a Studio Flow execution.\n---\n\nStarts a Studio Flow execution.\n\nThe request body is `application/x-www-form-urlencoded`. Omitted fields are left out of the form.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
+			'---\nname: createExecution\ndescription: Starts a Studio Flow execution.\n---\n\nStarts a Studio Flow execution.\n\nThe request body is `application/x-www-form-urlencoded`. Omitted fields are left out of the form.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -633,7 +633,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a message',
 		description: 'Creates a message.',
 		context:
-			'---\nname: createMessage\ndescription: Creates a message.\n---\n\nCreates a message.\n\nThe request body is `application/x-www-form-urlencoded`. Omitted fields are left out of the form.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1, and it is absent from the AU1 product list, so an Australia region connection cannot serve this call. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
+			'---\nname: createMessage\ndescription: Creates a message.\n---\n\nCreates a message.\n\nThe request body is `application/x-www-form-urlencoded`. Omitted fields are left out of the form.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1 and is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -981,7 +981,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Delete an execution',
 		description: 'Deletes a Studio Flow execution.',
 		context:
-			'---\nname: deleteExecution\ndescription: Deletes a Studio Flow execution.\n---\n\nDeletes a Studio Flow execution.\n\nA successful delete returns an empty body.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
+			'---\nname: deleteExecution\ndescription: Deletes a Studio Flow execution.\n---\n\nDeletes a Studio Flow execution.\n\nA successful delete returns an empty body.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -1020,7 +1020,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Delete a message',
 		description: 'Deletes a message.',
 		context:
-			'---\nname: deleteMessage\ndescription: Deletes a message.\n---\n\nDeletes a message.\n\nA successful delete returns an empty body.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1, and it is absent from the AU1 product list, so an Australia region connection cannot serve this call. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
+			'---\nname: deleteMessage\ndescription: Deletes a message.\n---\n\nDeletes a message.\n\nA successful delete returns an empty body.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1 and is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
@@ -1247,7 +1247,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Get an execution',
 		description: 'Retrieves a Studio Flow execution.',
 		context:
-			'---\nname: getExecution\ndescription: Retrieves a Studio Flow execution.\n---\n\nRetrieves a Studio Flow execution.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
+			'---\nname: getExecution\ndescription: Retrieves a Studio Flow execution.\n---\n\nRetrieves a Studio Flow execution.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: true,
@@ -1363,7 +1363,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Get line type',
 		description: 'Looks up a phone number with Lookup v2.',
 		context:
-			'---\nname: getLineType\ndescription: Looks up a phone number with Lookup v2.\n---\n\nLooks up a phone number with Lookup v2.\n\nBasic phone number formatting and validation are returned on every request. Data packages return `null` unless requested in `Fields` (for example, include `line_type_intelligence` in `Fields` to return the line type). When using `reassigned_number` or `identity_match`, pass `LastVerifiedDate` and `DateOfBirth` in `YYYYMMDD` format.\n\nLookup v2 is listed for US1 and IE1. It is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Lookup v2](https://www.twilio.com/docs/lookup/v2-api).\n',
+			'---\nname: getLineType\ndescription: Looks up a phone number with Lookup v2.\n---\n\nLooks up a phone number with Lookup v2.\n\nBasic phone number formatting and validation are returned on every request. Data packages return `null` unless requested in `Fields` (for example, include `line_type_intelligence` in `Fields` to return the line type). When using `reassigned_number` or `identity_match`, pass `LastVerifiedDate` and `DateOfBirth` in `YYYYMMDD` format.\n\nLookup v2 is listed for US1 and IE1. It is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Lookup v2](https://www.twilio.com/docs/lookup/v2-api).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: true,
@@ -1785,7 +1785,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Get a message',
 		description: 'Retrieves a message by SID.',
 		context:
-			'---\nname: getMessage\ndescription: Retrieves a message by SID.\n---\n\nRetrieves a message by SID.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1, and it is absent from the AU1 product list, so an Australia region connection cannot serve this call. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
+			'---\nname: getMessage\ndescription: Retrieves a message by SID.\n---\n\nRetrieves a message by SID.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1 and is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: true,
@@ -2461,7 +2461,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'List message media',
 		description: 'Lists media on a message.',
 		context:
-			'---\nname: listMessageMedia\ndescription: Lists media on a message.\n---\n\nLists media on a message.\n\n`PageSize` maximum is 1000. Leave `Page` empty on the first request. Set `Page` only together with `PageToken`.\n\nRead the next `PageToken` from `next_page_uri`. Pass that token, not the whole URI.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1, and it is absent from the AU1 product list, so an Australia region connection cannot serve this call. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Media resource](https://www.twilio.com/docs/messaging/api/media-resource).\n',
+			'---\nname: listMessageMedia\ndescription: Lists media on a message.\n---\n\nLists media on a message.\n\n`PageSize` maximum is 1000. Leave `Page` empty on the first request. Set `Page` only together with `PageToken`.\n\nRead the next `PageToken` from `next_page_uri`. Pass that token, not the whole URI.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1 and is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Media resource](https://www.twilio.com/docs/messaging/api/media-resource).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: true,
@@ -2619,7 +2619,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'List messages',
 		description: 'Lists messages on the Twilio account.',
 		context:
-			'---\nname: listMessages\ndescription: Lists messages on the Twilio account.\n---\n\nLists messages on the Twilio account.\n\n`PageSize` maximum is 1000. Leave `Page` empty on the first request. Set `Page` only together with `PageToken`.\n\nSending `Page` without a token was rejected with Twilio error 20001, which asks for `AfterSid` or `BeforeSid`. Those parameters are not on this endpoint. Omit `Page` for the first page.\n\nRead the next `PageToken` from `next_page_uri`. Pass that token, not the whole URI.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1, and it is absent from the AU1 product list, so an Australia region connection cannot serve this call. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
+			'---\nname: listMessages\ndescription: Lists messages on the Twilio account.\n---\n\nLists messages on the Twilio account.\n\n`PageSize` maximum is 1000. Leave `Page` empty on the first request. Set `Page` only together with `PageToken`.\n\nSending `Page` without a token was rejected with Twilio error 20001, which asks for `AfterSid` or `BeforeSid`. Those parameters are not on this endpoint. Omit `Page` for the first page.\n\nRead the next `PageToken` from `next_page_uri`. Pass that token, not the whole URI.\n\nThe account SID comes from the connection. Programmable Messaging is listed for US1 and IE1 and is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Message resource](https://www.twilio.com/docs/messaging/api/message-resource).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: true,
@@ -3454,7 +3454,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Update an execution',
 		description: 'Updates a Studio Flow execution status.',
 		context:
-			'---\nname: updateExecution\ndescription: Updates a Studio Flow execution status.\n---\n\nUpdates a Studio Flow execution status.\n\nThe request body is `application/x-www-form-urlencoded`. Omitted fields are left out of the form.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability).\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
+			'---\nname: updateExecution\ndescription: Updates a Studio Flow execution status.\n---\n\nUpdates a Studio Flow execution status.\n\nThe request body is `application/x-www-form-urlencoded`. Omitted fields are left out of the form.\n\nStudio is listed for US1. IE1 lists Studio as Public Beta. Studio is absent from the AU1 product list. [Regional product and feature availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability). This endpoint is not supported for an Australia (AU1) connection and returns an error.\n\nReference: [Execution resource](https://www.twilio.com/docs/studio/rest-api/v2/execution).\n',
 		accounts: { twilio: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,

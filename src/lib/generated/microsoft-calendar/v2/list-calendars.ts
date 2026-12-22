@@ -21,103 +21,98 @@ export type ListCalendarsInput = {
 	 */
 	orderby?: string;
 	/**
-	 * The maximum number of calendars to return per page (OData `$top`). Additional pages are followed automatically.
+	 * The maximum number of calendars to return in this call (OData `$top`). If empty, Microsoft Graph applies its own page size. The call returns one page; if more calendars exist, the response contains `@odata.nextLink`.
 	 */
 	top?: number;
 	/**
-	 * The number of calendars to skip before returning results (OData `$skip`).
+	 * The number of calendars to skip before returning results (OData `$skip`). To page this way, set `top` and increase `skip` by `top` on each call; otherwise follow `@odata.nextLink` with the arbitraryCall endpoint.
 	 */
 	skip?: number;
 };
 
 export type ListCalendarsOutput = {
 	/**
-	 * The calendar's unique identifier. Read-only.
+	 * The OData metadata URL that describes the response.
 	 */
-	id?: string;
+	'@odata.context'?: string;
 	/**
-	 * The calendar name.
+	 * The calendars on this page of results.
+	 *
+	 * Items: A calendar.
 	 */
-	name?: string;
-	/**
-	 * Specifies the color theme used to distinguish the calendar from other calendars in a UI.
-	 */
-	color?:
-		| ''
-		| 'auto'
-		| 'lightBlue'
-		| 'lightGreen'
-		| 'lightOrange'
-		| 'lightGray'
-		| 'lightYellow'
-		| 'lightTeal'
-		| 'lightPink'
-		| 'lightBrown'
-		| 'lightRed'
-		| 'maxColor';
-	/**
-	 * The calendar color expressed as a hex color code. Empty if the user has never explicitly set a color. Read-only.
-	 */
-	hexColor?: string;
-	/**
-	 * Identifies the version of the calendar object. Changes every time the calendar is changed. Read-only.
-	 */
-	changeKey?: string;
-	/**
-	 * True if this is the default calendar where new events are created by default, false otherwise.
-	 */
-	isDefaultCalendar?: boolean;
-	/**
-	 * Indicates whether this user calendar can be deleted from the user mailbox.
-	 */
-	isRemovable?: boolean;
-	/**
-	 * Indicates whether this user calendar supports tracking of meeting responses. Only meeting invites sent from a user's primary calendar support tracking.
-	 */
-	isTallyingResponses?: boolean;
-	/**
-	 * True if the user has permission to share the calendar, false otherwise. Only the creator of the calendar can share it.
-	 */
-	canShare?: boolean;
-	/**
-	 * True if the user can read calendar items marked private, false otherwise.
-	 */
-	canViewPrivateItems?: boolean;
-	/**
-	 * True if the user can write to the calendar, false otherwise.
-	 */
-	canEdit?: boolean;
-	/**
-	 * The online meeting service providers that can be used to create online meetings in this calendar.
-	 */
-	allowedOnlineMeetingProviders?:
-		| ''
-		| 'unknown'
-		| 'skypeForBusiness'
-		| 'skypeForConsumer'
-		| 'teamsForBusiness';
-	/**
-	 * The default online meeting provider for meetings sent from this calendar.
-	 */
-	defaultOnlineMeetingProvider?:
-		| ''
-		| 'unknown'
-		| 'skypeForBusiness'
-		| 'skypeForConsumer'
-		| 'teamsForBusiness';
-	/**
-	 * The user who created or added the calendar, or the person who shared the calendar with the current user.
-	 */
-	owner?: {
+	value?: {
 		/**
-		 * The display name of the calendar owner.
+		 * The calendar's unique identifier. Read-only.
+		 */
+		id?: string;
+		/**
+		 * The calendar name.
 		 */
 		name?: string;
 		/**
-		 * The email address of the calendar owner.
+		 * Specifies the color theme used to distinguish the calendar from other calendars in a UI. Possible values: `auto`, `lightBlue`, `lightGreen`, `lightOrange`, `lightGray`, `lightYellow`, `lightTeal`, `lightPink`, `lightBrown`, `lightRed`, `maxColor`.
 		 */
-		address?: string;
-	};
+		color?: string;
+		/**
+		 * The calendar color expressed as a hex color code. Empty if the user has never explicitly set a color. Read-only.
+		 */
+		hexColor?: string;
+		/**
+		 * Identifies the version of the calendar object. Changes every time the calendar is changed. Read-only.
+		 */
+		changeKey?: string;
+		/**
+		 * True if this is the default calendar where new events are created by default, false otherwise.
+		 */
+		isDefaultCalendar?: boolean;
+		/**
+		 * Indicates whether this user calendar can be deleted from the user mailbox.
+		 */
+		isRemovable?: boolean;
+		/**
+		 * Indicates whether this user calendar supports tracking of meeting responses. Only meeting invites sent from a user's primary calendar support tracking.
+		 */
+		isTallyingResponses?: boolean;
+		/**
+		 * True if the user has permission to share the calendar, false otherwise. Only the creator of the calendar can share it.
+		 */
+		canShare?: boolean;
+		/**
+		 * True if the user can read calendar items marked private, false otherwise.
+		 */
+		canViewPrivateItems?: boolean;
+		/**
+		 * True if the user can write to the calendar, false otherwise.
+		 */
+		canEdit?: boolean;
+		/**
+		 * The online meeting service providers that can be used to create online meetings in this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.
+		 *
+		 * Items: An online meeting provider.
+		 */
+		allowedOnlineMeetingProviders?: string[];
+		/**
+		 * The default online meeting provider for meetings sent from this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.
+		 */
+		defaultOnlineMeetingProvider?: string;
+		/**
+		 * The user who created or added the calendar, or the person who shared the calendar with the current user.
+		 */
+		owner?: {
+			/**
+			 * The display name of the calendar owner.
+			 */
+			name?: string;
+			/**
+			 * The email address of the calendar owner.
+			 */
+			address?: string;
+		};
+	}[];
+	/**
+	 * The URL of the next page of results. Absent on the last page. To get the next page, pass everything after `https://graph.microsoft.com/` in this URL, unchanged, as `url` to the arbitraryCall endpoint with method `GET`; the link already carries the filter, ordering, selection and paging of this request.
+	 */
+	'@odata.nextLink'?: string;
 };
 
 /**

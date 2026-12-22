@@ -42,21 +42,9 @@ export type UpdateCalendarOutput = {
 	 */
 	name?: string;
 	/**
-	 * Specifies the color theme used to distinguish the calendar from other calendars in a UI.
+	 * Specifies the color theme used to distinguish the calendar from other calendars in a UI. Possible values: `auto`, `lightBlue`, `lightGreen`, `lightOrange`, `lightGray`, `lightYellow`, `lightTeal`, `lightPink`, `lightBrown`, `lightRed`, `maxColor`.
 	 */
-	color?:
-		| ''
-		| 'auto'
-		| 'lightBlue'
-		| 'lightGreen'
-		| 'lightOrange'
-		| 'lightGray'
-		| 'lightYellow'
-		| 'lightTeal'
-		| 'lightPink'
-		| 'lightBrown'
-		| 'lightRed'
-		| 'maxColor';
+	color?: string;
 	/**
 	 * The calendar color expressed as a hex color code. Empty if the user has never explicitly set a color. Read-only.
 	 */
@@ -90,23 +78,15 @@ export type UpdateCalendarOutput = {
 	 */
 	canEdit?: boolean;
 	/**
-	 * The online meeting service providers that can be used to create online meetings in this calendar.
+	 * The online meeting service providers that can be used to create online meetings in this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.
+	 *
+	 * Items: An online meeting provider.
 	 */
-	allowedOnlineMeetingProviders?:
-		| ''
-		| 'unknown'
-		| 'skypeForBusiness'
-		| 'skypeForConsumer'
-		| 'teamsForBusiness';
+	allowedOnlineMeetingProviders?: string[];
 	/**
-	 * The default online meeting provider for meetings sent from this calendar.
+	 * The default online meeting provider for meetings sent from this calendar. Possible values: `unknown`, `skypeForBusiness`, `skypeForConsumer`, `teamsForBusiness`.
 	 */
-	defaultOnlineMeetingProvider?:
-		| ''
-		| 'unknown'
-		| 'skypeForBusiness'
-		| 'skypeForConsumer'
-		| 'teamsForBusiness';
+	defaultOnlineMeetingProvider?: string;
 	/**
 	 * The user who created or added the calendar, or the person who shared the calendar with the current user.
 	 */

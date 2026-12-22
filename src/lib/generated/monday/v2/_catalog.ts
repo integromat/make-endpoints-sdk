@@ -42,7 +42,6 @@ import { listUsers } from './list-users.ts';
 import { listWorkspaces } from './list-workspaces.ts';
 import { moveItemToGroup } from './move-item-to-group.ts';
 import { nextItemsPage } from './next-items-page.ts';
-import { runMondayAi } from './run-monday-ai.ts';
 import { runPlatformAgent } from './run-platform-agent.ts';
 import { searchItemsByColumnValues } from './search-items-by-column-values.ts';
 
@@ -104,7 +103,6 @@ export type { ListUsersInput, ListUsersOutput } from './list-users.ts';
 export type { ListWorkspacesInput, ListWorkspacesOutput } from './list-workspaces.ts';
 export type { MoveItemToGroupInput, MoveItemToGroupOutput } from './move-item-to-group.ts';
 export type { NextItemsPageInput, NextItemsPageOutput } from './next-items-page.ts';
-export type { RunMondayAiInput, RunMondayAiOutput } from './run-monday-ai.ts';
 export type { RunPlatformAgentInput, RunPlatformAgentOutput } from './run-platform-agent.ts';
 export type {
 	SearchItemsByColumnValuesInput,
@@ -152,7 +150,6 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		listWorkspaces: listWorkspaces.bind({ endpointCaller }),
 		moveItemToGroup: moveItemToGroup.bind({ endpointCaller }),
 		nextItemsPage: nextItemsPage.bind({ endpointCaller }),
-		runMondayAi: runMondayAi.bind({ endpointCaller }),
 		runPlatformAgent: runPlatformAgent.bind({ endpointCaller }),
 		searchItemsByColumnValues: searchItemsByColumnValues.bind({ endpointCaller }),
 	};

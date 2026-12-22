@@ -97,13 +97,14 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Create a record',
 		description: 'Creates a new record in an object.',
 		context:
-			'---\nname: createRecord\ndescription: Creates a new record in an object.\n---\n\nPOST `/sobjects/{sObject}` with a JSON object of field API names. Call `describeObject` first and send only fields where `createable` is true.\n\nDo not send `Id`. Salesforce returns the new record Id.\n\nOptional Auto assign maps to the `Sforce-Auto-Assign` header. Leave it empty to keep the org default.\n\nObject type keeps only letters, digits, and underscores. Any other character is removed before the request is sent, so a malformed value returns a Salesforce error or 404.\n\nhttps://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm',
+			'---\nname: createRecord\ndescription: Creates a new record in an object.\n---\n\nPOST `/sobjects/{sObject}` with a JSON object of field API names. Call `describeObject` first and send only fields where `createable` is true.\n\nDo not send `Id`. Salesforce returns the new record Id.\n\nSalesforce returns HTTP 201 with `id`, `success`, and `errors`. Success is `success: true`, and the new record ID is in `id`. If a 2xx response carries `success: false`, no record was created and `errors` lists why. This endpoint returns the body as is and does not fail on it, so check `success` yourself. A rejected request (an unknown field, a missing required field, a wrong object type) returns a 4xx error with the Salesforce message instead.\n\nOptional Auto assign maps to the `Sforce-Auto-Assign` header. Leave it empty to keep the org default.\n\nObject type keeps only letters, digits, and underscores. Any other character is removed before the request is sent, so a malformed value returns a Salesforce error or 404.\n\nhttps://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm',
 		accounts: { salesforce: { scope: [] }, salesforce2: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,
 			destructiveHint: false,
 			idempotentHint: false,
 			openWorldHint: false,
+			arbitraryCallHint: false,
 		},
 		inputSchema: {
 			type: 'object',

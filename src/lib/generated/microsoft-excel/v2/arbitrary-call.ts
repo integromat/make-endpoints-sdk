@@ -3,8 +3,7 @@ import type { EndpointFunctionThis, EndpointResult, JSONValue } from '../../../s
 
 export type ArbitraryCallInput = {
 	/**
-	 * Enter a path relative to `https://graph.microsoft.com`.
-	 * e.g.`/v1.0/me`
+	 * Enter a path relative to `https://graph.microsoft.com`, e.g.`/v1.0/me`
 	 */
 	url: string;
 	/**
