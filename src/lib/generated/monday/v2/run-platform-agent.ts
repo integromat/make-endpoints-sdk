@@ -26,7 +26,7 @@ export type RunPlatformAgentOutput = {
 	 */
 	response?: string;
 	/**
-	 * The conversation identifier, echoed back when one was sent; `null` otherwise.
+	 * The conversation identifier, echoed back when one was sent; absent otherwise.
 	 */
 	contextId?: string;
 };

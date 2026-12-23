@@ -46,6 +46,7 @@ import { definitions as jotformV1Definitions } from './jotform/v1/_definitions.t
 import { definitions as lineV1Definitions } from './line/v1/_definitions.ts';
 import { definitions as linearV1Definitions } from './linear/v1/_definitions.ts';
 import { definitions as linkedinV2Definitions } from './linkedin/v2/_definitions.ts';
+import { definitions as linkedinAdsCampaignMgmtV1Definitions } from './linkedin-ads-campaign-mgmt/v1/_definitions.ts';
 import { definitions as linkedinAdsReportsV1Definitions } from './linkedin-ads-reports/v1/_definitions.ts';
 import { definitions as linkedinMatchedAudiencesV1Definitions } from './linkedin-matched-audiences/v1/_definitions.ts';
 import { definitions as mailchimpV2Definitions } from './mailchimp/v2/_definitions.ts';
@@ -69,6 +70,7 @@ import { definitions as salesforceV4Definitions } from './salesforce/v4/_definit
 import { definitions as sendinblueV2Definitions } from './sendinblue/v2/_definitions.ts';
 import { definitions as shopifyV3Definitions } from './shopify/v3/_definitions.ts';
 import { definitions as slackV4Definitions } from './slack/v4/_definitions.ts';
+import { definitions as snapchatCampaignManagementV1Definitions } from './snapchat-campaign-management/v1/_definitions.ts';
 import { definitions as storyblokV1Definitions } from './storyblok/v1/_definitions.ts';
 import { definitions as stripeV1Definitions } from './stripe/v1/_definitions.ts';
 import { definitions as tallyV1Definitions } from './tally/v1/_definitions.ts';
@@ -131,6 +133,7 @@ export const definitions: EndpointDefinition[] = [
 	...lineV1Definitions,
 	...linearV1Definitions,
 	...linkedinV2Definitions,
+	...linkedinAdsCampaignMgmtV1Definitions,
 	...linkedinAdsReportsV1Definitions,
 	...linkedinMatchedAudiencesV1Definitions,
 	...mailchimpV2Definitions,
@@ -154,6 +157,7 @@ export const definitions: EndpointDefinition[] = [
 	...sendinblueV2Definitions,
 	...shopifyV3Definitions,
 	...slackV4Definitions,
+	...snapchatCampaignManagementV1Definitions,
 	...storyblokV1Definitions,
 	...stripeV1Definitions,
 	...tallyV1Definitions,

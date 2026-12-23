@@ -5150,7 +5150,7 @@ export const definitions: EndpointDefinition[] = [
 		label: 'Send a media group',
 		description: 'Sends a group of photos or videos as an album.',
 		context:
-			'---\nname: sendMediaGroup\ndescription: Sends a group of photos or videos as an album.\n---\n\nCalls the Bot API [`sendMediaGroup`](https://core.telegram.org/bots/api#sendmediagroup) method to send a group of media (2-10 items) as a single album.\n',
+			'---\nname: sendMediaGroup\ndescription: Sends a group of photos or videos as an album.\n---\n\nCalls the Bot API [`sendMediaGroup`](https://core.telegram.org/bots/api#sendmediagroup) method to send a group of media (2-10 items) as a single album.\n\nReturns the `result` of the Bot API response as is: an array of the [Message](https://core.telegram.org/bots/api#message) objects that were sent, one per album item.\n',
 		accounts: { telegram: { scope: [] } },
 		annotations: {
 			readOnlyHint: false,

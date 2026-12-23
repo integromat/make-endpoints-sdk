@@ -46,6 +46,7 @@ import { endpoints as jotformEndpoints } from './jotform/_catalog.ts';
 import { endpoints as lineEndpoints } from './line/_catalog.ts';
 import { endpoints as linearEndpoints } from './linear/_catalog.ts';
 import { endpoints as linkedinEndpoints } from './linkedin/_catalog.ts';
+import { endpoints as linkedinAdsCampaignMgmtEndpoints } from './linkedin-ads-campaign-mgmt/_catalog.ts';
 import { endpoints as linkedinAdsReportsEndpoints } from './linkedin-ads-reports/_catalog.ts';
 import { endpoints as linkedinMatchedAudiencesEndpoints } from './linkedin-matched-audiences/_catalog.ts';
 import { endpoints as mailchimpEndpoints } from './mailchimp/_catalog.ts';
@@ -69,6 +70,7 @@ import { endpoints as salesforceEndpoints } from './salesforce/_catalog.ts';
 import { endpoints as sendinblueEndpoints } from './sendinblue/_catalog.ts';
 import { endpoints as shopifyEndpoints } from './shopify/_catalog.ts';
 import { endpoints as slackEndpoints } from './slack/_catalog.ts';
+import { endpoints as snapchatCampaignManagementEndpoints } from './snapchat-campaign-management/_catalog.ts';
 import { endpoints as storyblokEndpoints } from './storyblok/_catalog.ts';
 import { endpoints as stripeEndpoints } from './stripe/_catalog.ts';
 import { endpoints as tallyEndpoints } from './tally/_catalog.ts';
@@ -132,6 +134,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		line: lineEndpoints(endpointCaller),
 		linear: linearEndpoints(endpointCaller),
 		linkedin: linkedinEndpoints(endpointCaller),
+		linkedinAdsCampaignMgmt: linkedinAdsCampaignMgmtEndpoints(endpointCaller),
 		linkedinAdsReports: linkedinAdsReportsEndpoints(endpointCaller),
 		linkedinMatchedAudiences: linkedinMatchedAudiencesEndpoints(endpointCaller),
 		mailchimp: mailchimpEndpoints(endpointCaller),
@@ -155,6 +158,7 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		sendinblue: sendinblueEndpoints(endpointCaller),
 		shopify: shopifyEndpoints(endpointCaller),
 		slack: slackEndpoints(endpointCaller),
+		snapchatCampaignManagement: snapchatCampaignManagementEndpoints(endpointCaller),
 		storyblok: storyblokEndpoints(endpointCaller),
 		stripe: stripeEndpoints(endpointCaller),
 		tally: tallyEndpoints(endpointCaller),
