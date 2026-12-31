@@ -15,7 +15,8 @@ connection, call.
 `--help` works on any command. Run `describe` before the first call; most endpoints require more than the obvious
 field. Output is JSON by default, so pipe it to `jq`, but only once a call succeeds, because a pipe hides the
 error text. Exit code 2 is a Make API error, with the message on stderr; exit code 1 is a usage or validation
-error, or a failed upload. Every call runs as the user of the API key, in exactly one team per call.
+error, a failed upload or a download whose connection failed. Every call runs as the user of the API key, in
+exactly one team per call.
 
 ## Auth
 
@@ -138,6 +139,7 @@ plan, and is never more than 20 MiB.
 | `Error [400]: Endpoint files are not enabled` or `Error [404]: Endpoint files are not available.` | Make hasn't enabled files. Stop and tell the user. |
 | `Error [404]` or `[403]` from `files get` or `files download`   | The file expired, was never uploaded or belongs to a team the user can't access. Upload it again, or repeat the call that returned it. |
 | `Error: Upload of file ... failed` (exit 1)                     | Run `files upload` again. It creates a new file with a new id.                   |
+| `Error: Could not download the file: ...` (exit 1) or `Error [5xx]` from `files download` | The download failed, possibly after Make issued a billed link. Try again only if the user still needs the file: each link is billed. |
 | `Error [413]` from `files upload`                               | The file is over the plan's size limit, which the message gives. Tell the user.  |
 | `Error [429]` from `files upload` or `files download`           | If the message says the organization or team is paused, stop and tell the user. Otherwise it's a rate limit: wait, then try again. |
 
