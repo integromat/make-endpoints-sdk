@@ -16,7 +16,7 @@ The package ships **both ESM and CommonJS**, built by two `tsc` runs with no bun
 ## Two kinds of code
 
 - **Hand-written runtime, owned here:**
-  - `src/index.ts`: the root entry. It exports `EndpointsSdk`, `SdkTransport`, the transport types and the endpoint definition types.
+  - `src/index.ts`: the root entry. It exports `EndpointsSdk`, `SdkTransport`, the transport types, the endpoint definition types and the file types.
   - `src/lib/base-endpoints-sdk.ts` (`BaseEndpointsSdk`): the runtime shared by the full client and every scoped client. Only the injected catalog differs.
   - `src/lib/endpoints-sdk.ts`: `EndpointsSdk` with the root catalog.
   - `src/lib/shared.ts`: types the generated code builds on.
