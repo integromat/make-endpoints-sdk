@@ -153,7 +153,7 @@ await writeFile('./report.pdf', bytes);
 - A file is at most 20 MiB, is created in the client's `teamId` and lives 72 hours. A replayed execution can return refs to files that have expired.
 - The API token needs `endpoint-files:write` to upload and `endpoint-files:read` to get or download. `endpoints:run` grants neither.
 - Bytes travel over short-lived links, without your token. `download` follows a redirect to its link through `Make.fetch`, so it needs `@makehq/sdk` 1.17.0 or later, and headers you set on the `Make` client reach the file storage as well. A custom `Transport` needs a `sendRaw` method for it.
-- Upload and download links are secrets: if you call the files API yourself, never log or store `upload.url` from the create reply, or the link a download redirects to, as anyone who has one can use it until it expires (`NODE_DEBUG=fetch` and HTTP tracing print them too).
+- Upload and download links are secrets: if you call the files API yourself, never log or store `upload.url` from the create reply, or the link a download redirects to, as anyone who has one can use it until it expires. Node.js itself prints request URLs, signed links included, when `NODE_DEBUG=fetch` or `NODE_DEBUG=undici` is set in your process, and HTTP tracing in your process may record them too.
 - This is tested on Node.js only, not in browsers.
 - Endpoint files aren't enabled everywhere yet. Where they aren't, calls fail with `Endpoint files are not enabled on this environment.` or `Endpoint files are not available.`
 
