@@ -1,6 +1,6 @@
 ---
 name: make-endpoints-cli
-description: Use when calling a third-party app (Google Docs, Slack, Notion, GitHub, ...) through Make Endpoints from a shell with make-endpoints-cli, i.e. finding the team id, which endpoints the team can run, which connection id to pass, and calling an endpoint with flags or --input JSON. Not for building or running Make scenarios (use the Make MCP server) and not for authoring apps.
+description: Use when calling a third-party app (Google Docs, Slack, Notion, GitHub, ...) through Make Endpoints from a shell with make-endpoints-cli, i.e. finding the team id, which endpoints the team can run, which connection id to pass, and calling an endpoint with flags or --input JSON, plus uploading and downloading the files endpoints take and return. Not for building or running Make scenarios (use the Make MCP server) and not for authoring apps.
 compatibility: Requires Node.js 20 or later, make-endpoints-cli (npm install -g @makehq/endpoints-sdk, or npx -p @makehq/endpoints-sdk make-endpoints-cli) and a Make API key, from make-cli login or MAKE_API_KEY plus MAKE_ZONE. Endpoints are in public beta, and a 400 or 501 "not enabled" error means Make hasn't enabled them for the team's organization.
 ---
 
@@ -15,14 +15,16 @@ connection, call.
 `--help` works on any command. Run `describe` before the first call; most endpoints require more than the obvious
 field. Output is JSON by default, so pipe it to `jq`, but only once a call succeeds, because a pipe hides the
 error text. Exit code 2 is a Make API error, with the message on stderr; exit code 1 is a usage or validation
-error. Every call runs as the user of the API key, in exactly one team per call.
+error, a failed upload or a download whose connection failed. Every call runs as the user of the API key, in
+exactly one team per call.
 
 ## Auth
 
 Credentials resolve in this order: `--api-key` and `--zone` flags, then `MAKE_API_KEY` and `MAKE_ZONE`, then the
 config saved by `make-cli login`. The key needs `organizations:read` for step 1, `apps:read` for step 2,
-`connections:read` for step 4 and `endpoints:run` for step 5. `Error [401]: Required scope: ...` names the missing
-scope, which only a new key can fix.
+`connections:read` for step 4 and `endpoints:run` for step 5. Files need `endpoint-files:write` to upload and
+`endpoint-files:read` to get or download; `endpoints:run` grants neither. `Error [401]: Required scope: ...` names
+the missing scope, which only a new key can fix.
 
 ## 1. Who am I, which team: `whoami`
 
@@ -101,6 +103,26 @@ make-endpoints-cli connections list --team-id 7 --app google-docs --endpoint get
 make-endpoints-cli google-docs get-document --team-id 7 --connection-id 42 --document-id doc-1 | jq .output.title
 ```
 
+## Files
+
+A file in an endpoint's input or output is a ref, `{"id": ..., "name": ..., "mimeType": ..., "size": ...}`, never
+the bytes. Calls don't upload or download anything; these commands do:
+
+```sh
+make-endpoints-cli files upload <path> --team-id <id>         # prints the ref of a new file
+make-endpoints-cli files get <file-id>                        # prints the ref
+make-endpoints-cli files download <file-id> --out <file>      # saves the bytes
+```
+
+To send a file, upload it to the team you call in, then put the ref, or just `{"id": "..."}`, in `--input` where
+the endpoint takes a file. A path (`@file`) doesn't work there. Upload guesses `mimeType` from the extension;
+`--mime-type` overrides it. A file lives 72 hours. To pass an output file on to another endpoint, pass its ref;
+download it only when you need the content. A replayed call (`execution.replayed`) can return refs to files that
+have expired.
+
+Downloads, and endpoints reading a file, count as data transfer; uploads are free. The size limit depends on the
+plan, and is never more than 20 MiB.
+
 ## Errors
 
 | Symptom                                                         | Next step                                                                        |
@@ -114,6 +136,12 @@ make-endpoints-cli google-docs get-document --team-id 7 --connection-id 42 --doc
 | `Error: Missing required input fields: ...` (exit 1)            | Pass the fields as flags or inside `--input`.                                    |
 | `required option '--team-id <value>' not specified` (exit 1)    | Every call needs `--team-id`; most need `--connection-id` too.                   |
 | `Unknown app` or `Unknown endpoint`                             | Names are the CLI's kebab-case ones. Run `list <app>` to find the right one.     |
+| `Error [400]: Endpoint files are not enabled` or `Error [404]: Endpoint files are not available.` | Make hasn't enabled files. Stop and tell the user. |
+| `Error [404]` or `[403]` from `files get` or `files download`   | The file expired, was never uploaded or belongs to a team the user can't access. Upload it again, or repeat the call that returned it. |
+| `Error: Upload of file ... failed` (exit 1)                     | Run `files upload` again. It creates a new file with a new id.                   |
+| `Error: Could not download the file: ...` (exit 1) or `Error [5xx]` from `files download` | The download failed, possibly after Make issued a billed link. Try again only if the user still needs the file: each link is billed. |
+| `Error [413]` from `files upload`                               | The file is over the plan's size limit, which the message gives. Tell the user.  |
+| `Error [429]` from `files upload` or `files download`           | If the message says the organization or team is paused, stop and tell the user. Otherwise it's a rate limit: wait, then try again. |
 
 ## Not covered here
 

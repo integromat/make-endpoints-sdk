@@ -99,6 +99,7 @@ describe('command tree', () => {
 			'describe',
 			'whoami',
 			'agent',
+			'files',
 			'alpha',
 			'beta',
 			'connections',

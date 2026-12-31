@@ -106,6 +106,14 @@ const _getOrCreateGroup = (
 	return group;
 };
 
+/** A `--team-id` value as the number the API takes. */
+export const parseTeamId = (teamId: string): number => {
+	if (!/^\d+$/.test(teamId)) {
+		throw new Error(`Invalid team ID "${teamId}", expected an integer.`);
+	}
+	return Number(teamId);
+};
+
 /** Prints an error and exits: `2` for a failed API call, `1` for anything else, as in `make-cli`. */
 export const exitWithError = (error: unknown): never => {
 	if (error instanceof MakeError) {

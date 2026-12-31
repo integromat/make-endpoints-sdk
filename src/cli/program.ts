@@ -5,6 +5,7 @@ import type { EndpointTool } from '../lib/tools.ts';
 import { registerAgentCommand } from './agent-command.ts';
 import { registerCatalogCommands } from './catalog-commands.ts';
 import { buildCommands } from './commands.ts';
+import { registerFilesCommands } from './files-command.ts';
 import { registerWhoamiCommand } from './whoami-command.ts';
 
 export type CreateProgramParams = {
@@ -49,6 +50,7 @@ export const createProgram = ({ version, tools }: CreateProgramParams): Command 
 	registerCatalogCommands(program, tools);
 	registerWhoamiCommand(program);
 	registerAgentCommand(program);
+	registerFilesCommands(program);
 	buildCommands(program, tools);
 	return program;
 };
