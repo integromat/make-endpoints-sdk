@@ -11,6 +11,7 @@ export type JSONValue =
 
 /**
  * A file in an endpoint's output: a reference to the file, never its bytes. `size` is in bytes.
+ * All four are always present; `name` and `mimeType` are best effort.
  */
 export type MakeFileRef = {
 	id: string;
