@@ -8,6 +8,7 @@ import { createProgram } from '../../cli/program.ts';
 import { buildEndpointTools } from '../../lib/tools.ts';
 import { DEFINITIONS } from '../fixtures/endpoint-definitions.ts';
 import { expectNoLink, signedLink } from '../fixtures/signed-link.ts';
+import { stubNetwork } from '../fixtures/stub-network.ts';
 
 class ExitError extends Error {
 	constructor(readonly code: number | string | null | undefined) {
@@ -57,7 +58,7 @@ beforeEach(async () => {
 	stderr = '';
 	directory = await mkdtemp(join(tmpdir(), 'files-command-'));
 	fetchMock.mockReset();
-	vi.stubGlobal('fetch', fetchMock);
+	stubNetwork(fetchMock);
 	vi.stubEnv('MAKE_API_KEY', 'api-key');
 	vi.stubEnv('MAKE_ZONE', 'eu1.make.com');
 	vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
@@ -119,6 +120,22 @@ describe('files upload', () => {
 	});
 
 	it.each([
+		[413, 'The file is larger than your plan allows.'],
+		[429, 'The organization is paused.'],
+	])('reports HTTP %i with the API message and puts nothing', async (status, message) => {
+		const path = join(directory, 'invoice.pdf');
+		await writeFile(path, BYTES);
+		fetchMock.mockResolvedValueOnce(json({ message }, status));
+
+		await expect(run(['files', 'upload', path, '--team-id', '77'])).rejects.toMatchObject({
+			code: 2,
+		});
+
+		expect(stderr).toBe(`Error [${status}]: ${message}\n`);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
 		['a file that does not exist', ['missing.pdf', '--team-id', '77'], 'ENOENT'],
 		['a team id that is no integer', ['missing.pdf', '--team-id', 'x'], 'Invalid team ID "x"'],
 		['no team id', ['missing.pdf'], "required option '--team-id <id>' not specified"],
@@ -176,6 +193,7 @@ describe('files download', () => {
 
 		await run(['files', 'download', REF.id, '--out', out]);
 
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(fetchMock.mock.calls[0]?.[0]).toBe(`${FILES_URL}/file-1/content`);
 		expect(new Uint8Array(await readFile(out))).toEqual(BYTES);
 		expect(JSON.parse(stdout)).toEqual({ id: REF.id, out, size: 4 });
@@ -191,6 +209,20 @@ describe('files download', () => {
 
 		expect(stderr).toContain('Error [404]: Could not download file file-1');
 		await expect(readFile(out)).rejects.toThrow('ENOENT');
+	});
+
+	it.each([
+		[429, 'The organization is paused.'],
+		[503, 'Service unavailable.'],
+	])('reports HTTP %i with the API message and asks once', async (status, message) => {
+		fetchMock.mockResolvedValueOnce(json({ message }, status));
+
+		await expect(
+			run(['files', 'download', REF.id, '--out', join(directory, 'report.pdf')]),
+		).rejects.toMatchObject({ code: 2 });
+
+		expect(stderr).toBe(`Error [${status}]: ${message}\n`);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 	it('needs --out', async () => {

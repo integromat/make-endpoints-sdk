@@ -129,6 +129,9 @@ describe('SdkTransport moving file bytes', () => {
 	const stored = { status: 200, contentType: 'application/pdf', body: bytes };
 	let storageRequests: { method: string; headers: IncomingHttpHeaders; body: Buffer }[] = [];
 	let apiAuthorizations: (string | undefined)[] = [];
+	let apiRequests: string[] = [];
+	// How the API answers instead of as usual.
+	let apiReply: RequestListener | undefined;
 	// What the API hands out, for upload and download alike, and how the storage answers it.
 	let link: string;
 	let storageLink: string;
@@ -149,8 +152,11 @@ describe('SdkTransport moving file bytes', () => {
 		return hostOf(server);
 	};
 
-	const createLocalSdk = (Client: typeof Make = Make): EndpointsSdk => {
-		const make = new Client('api-key', apiHost);
+	const createLocalSdk = (
+		Client: typeof Make = Make,
+		options?: ConstructorParameters<typeof Make>[2],
+	): EndpointsSdk => {
+		const make = new Client('api-key', apiHost, options);
 		make.protocol = 'http';
 		return new EndpointsSdk({ transport: new SdkTransport(make), teamId: 77 });
 	};
@@ -185,6 +191,8 @@ describe('SdkTransport moving file bytes', () => {
 		};
 		apiHost = await listen((request, response) => {
 			apiAuthorizations.push(request.headers.authorization);
+			apiRequests.push(`${request.method} ${request.url}`);
+			if (apiReply) return void apiReply(request, response);
 			if (request.method === 'GET') return void response.writeHead(302, { location: link }).end();
 			response.writeHead(200, { 'content-type': 'application/json' });
 			response.end(
@@ -216,6 +224,8 @@ describe('SdkTransport moving file bytes', () => {
 	beforeEach(() => {
 		storageRequests = [];
 		apiAuthorizations = [];
+		apiRequests = [];
+		apiReply = undefined;
 		link = storageLink;
 		storageReply = undefined;
 		Object.assign(stored, { status: 200, contentType: 'application/pdf', body: bytes });
@@ -334,7 +344,7 @@ describe('SdkTransport moving file bytes', () => {
 		expectNoLink(error);
 	});
 
-	/** `Make` as it was before 1.17.0: no `onResponse`, so bodies only come back decoded. */
+	/** `Make` as it was before 1.8.1: no `onResponse`, so bodies only come back decoded. */
 	class MakeWithoutOnResponse extends Make {
 		public override async fetch<T = unknown>(url: string, options?: FetchOptions): Promise<T> {
 			const { onResponse, ...rest } = options ?? {};
@@ -353,7 +363,127 @@ describe('SdkTransport moving file bytes', () => {
 
 		const error = await failureOf(createLocalSdk(MakeWithoutOnResponse).files.download(ref));
 
-		expect(error.message).toBe('Downloading files needs @makehq/sdk 1.17.0 or later.');
+		expect(error.message).toBe('Downloading files needs @makehq/sdk 1.8.1 or later.');
 		expectNoLink(error);
+		// Nothing was asked of the API, so no link was issued and nothing is billed.
+		expect(apiRequests).toEqual([]);
+	});
+
+	/**
+	 * The client's retries are on here: each request for a file's content is billed for its size, and
+	 * a create must not be repeated, whatever the client is set to do.
+	 */
+	describe('with a client that retries', () => {
+		const CONTENT = 'GET /api/v2/endpoints/v1/files/file-1/content';
+		const CREATE = 'POST /api/v2/endpoints/v1/files';
+		let retrying: EndpointsSdk;
+
+		beforeAll(() => {
+			retrying = createLocalSdk(Make, {
+				retry: { onRateLimit: true, onServerError: true, baseDelay: 1, maxDelay: 1 },
+			});
+		});
+
+		const answer = (status: number, message = 'Refused.'): RequestListener => {
+			return (_request, response) => {
+				response.writeHead(status, { 'content-type': 'application/json' });
+				response.end(JSON.stringify({ message }));
+			};
+		};
+		const dropped: RequestListener = (request) => void request.socket.destroy();
+
+		it('asks for the content once when the download works', async () => {
+			await expect(retrying.files.download(ref)).resolves.toEqual(bytes);
+
+			expect(apiRequests).toEqual([CONTENT]);
+			expect(storageRequests).toHaveLength(1);
+		});
+
+		it.each([403, 404, 429, 500, 502, 503, 504])(
+			'asks for the content once when the API answers %i',
+			async (status) => {
+				apiReply = answer(status);
+
+				await expect(retrying.files.download(ref)).rejects.toMatchObject({ statusCode: status });
+
+				expect(apiRequests).toEqual([CONTENT]);
+			},
+		);
+
+		it.each([403, 404, 429, 500, 503])(
+			'asks for no second link when the storage answers %i',
+			async (status) => {
+				storageReply = answer(status);
+
+				await expect(retrying.files.download(ref)).rejects.toMatchObject({ statusCode: status });
+
+				expect(apiRequests).toEqual([CONTENT]);
+				expect(storageRequests).toHaveLength(1);
+			},
+		);
+
+		it.each([
+			['the API drops the connection', () => (apiReply = dropped)],
+			['the storage drops the connection', () => (storageReply = dropped)],
+			['the storage cannot be reached', () => (link = brokenLinks.unreachable)],
+			['the storage answers no HTTP', () => (link = brokenLinks.notHttp)],
+			[
+				'the bytes break off',
+				() =>
+					(storageReply = (request, response) => {
+						response.writeHead(200, { 'content-length': '100' });
+						response.write('abc', () => request.socket.destroy());
+					}),
+			],
+		])('asks for no second link when %s', async (_label, breakIt) => {
+			// A first call leaves a connection open, which `fetch` then reuses.
+			await retrying.files.download(ref);
+			apiRequests = [];
+			breakIt();
+
+			await expect(retrying.files.download(ref)).rejects.toThrow('the request failed');
+
+			expect(apiRequests).toEqual([CONTENT]);
+		});
+
+		it('asks for the content once when a JSON file does not parse', async () => {
+			const body = new TextEncoder().encode('not json');
+			Object.assign(stored, { contentType: 'application/json', body });
+
+			await expect(retrying.files.download(ref)).resolves.toEqual(body);
+
+			expect(apiRequests).toEqual([CONTENT]);
+		});
+
+		it.each([
+			[413, 'The file is larger than your plan allows.'],
+			[429, 'The organization is paused.'],
+			[503, 'Service unavailable.'],
+		])('creates once and puts nothing when the API answers %i', async (status, message) => {
+			apiReply = answer(status, message);
+
+			await expect(retrying.files.upload(bytes, ref)).rejects.toMatchObject({
+				statusCode: status,
+				message,
+			});
+
+			expect(apiRequests).toEqual([CREATE]);
+			expect(storageRequests).toEqual([]);
+		});
+
+		it.each([
+			['is refused', answer(403)],
+			['answers 503', answer(503)],
+			['drops the connection', dropped],
+		])('creates and puts once when the upload link %s', async (_label, reply) => {
+			storageReply = reply;
+
+			await expect(retrying.files.upload(bytes, ref)).rejects.toThrow(
+				'Upload of file file-1 failed',
+			);
+
+			expect(apiRequests).toEqual([CREATE]);
+			expect(storageRequests).toHaveLength(1);
+		});
 	});
 });

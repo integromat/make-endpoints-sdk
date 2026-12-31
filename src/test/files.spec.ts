@@ -6,6 +6,7 @@ import { SdkTransport } from '../lib/transport/sdk-transport.ts';
 import type { Transport } from '../lib/transport/transport.ts';
 
 import { expectNoLink, signedLink } from './fixtures/signed-link.ts';
+import { stubNetwork } from './fixtures/stub-network.ts';
 
 const REF = { id: 'file-1', name: 'invoice.pdf', mimeType: 'application/pdf', size: 4 };
 // Not valid UTF-8, so decoding it as text would corrupt it.
@@ -66,7 +67,7 @@ const rejectionOf = async (promise: Promise<unknown>): Promise<Error> => {
 
 beforeEach(() => {
 	fetchMock.mockReset();
-	vi.stubGlobal('fetch', fetchMock);
+	stubNetwork(fetchMock);
 });
 
 afterEach(() => {
@@ -193,7 +194,9 @@ describe('files.upload', () => {
 		[401, 'Access denied.', 'Required scope: endpoint-files:write'],
 		[403, 'Forbidden.', undefined],
 		[404, 'Endpoint files are not available.', undefined],
+		[413, 'The file is larger than your plan allows.', undefined],
 		[422, 'Team 77 does not exist.', undefined],
+		[429, 'The organization is paused.', undefined],
 	])('reports HTTP %i of the create call and puts nothing', async (status, message, detail) => {
 		fetchMock.mockResolvedValueOnce(apiError(status, message, detail));
 
@@ -265,6 +268,7 @@ describe('files.download', () => {
 		[400, 'Feature flag is disabled', 'Endpoint files are not enabled on this environment.'],
 		[401, 'Access denied.', 'Required scope: endpoint-files:read'],
 		[404, 'Endpoint files are not available.', undefined],
+		[429, 'The organization is paused.', undefined],
 	])('leaves HTTP %i as the API words it', async (status, message, detail) => {
 		fetchMock.mockResolvedValueOnce(apiError(status, message, detail));
 
@@ -280,12 +284,24 @@ describe('files.download', () => {
 	});
 
 	it('rejects with an @makehq/sdk that does not report the response', async () => {
-		// Before 1.17.0, `Make.fetch` ignores `onResponse` and resolves to the decoded body.
-		const make = { fetch: vi.fn().mockResolvedValue('decoded') } as unknown as Make;
+		// Before 1.8.1, `Make.fetch` ignores `onResponse` and resolves to the decoded body.
+		const fetch = vi.fn().mockResolvedValue('decoded');
+		const make = { fetch } as unknown as Make;
 
 		await expect(createSdk(new SdkTransport(make)).files.download(REF)).rejects.toThrow(
-			'@makehq/sdk 1.17.0 or later',
+			'@makehq/sdk 1.8.1 or later',
 		);
+		// Only the check that sends nothing: the file, which is billed, was never asked for.
+		expect(fetch.mock.calls.map(([url]) => url)).toEqual(['data:,']);
+	});
+
+	it('goes on when the client cannot answer a data URL', async () => {
+		const make = new Make('api-key', 'eu1.make.com');
+		const spy = vi.spyOn(make, 'fetch').mockRejectedValueOnce(new TypeError('Unsupported URL'));
+		fetchMock.mockResolvedValueOnce(bytesResponse());
+
+		await expect(createSdk(new SdkTransport(make)).files.download(REF)).resolves.toEqual(BYTES);
+		expect(spy).toHaveBeenCalledTimes(2);
 	});
 });
 

@@ -23,6 +23,11 @@ export type TransportRequest = {
 	query?: URLSearchParams;
 	headers?: Record<string, string>;
 	body?: TransportRequestBody;
+	/**
+	 * `false` when the request must be sent only once, whatever retry settings the client has. Left
+	 * out, those settings apply.
+	 */
+	retry?: false;
 };
 
 export type TransportResponse<BODY> = {
@@ -34,7 +39,8 @@ export type Transport = {
 	/**
 	 * Like `send`, but resolves to the bytes of the response body, undecoded. Optional: only
 	 * `files.download` needs it. The request is redirected to a signed link, a secret that its
-	 * errors must not carry.
+	 * errors must not carry. It must be sent only once, failed or not: each link the API issues is
+	 * billed.
 	 */
 	sendRaw?: (request: TransportRequest) => Promise<TransportResponse<Uint8Array>>;
 	callEndpoint: <OUTPUT>(

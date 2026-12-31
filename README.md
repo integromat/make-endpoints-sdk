@@ -150,9 +150,10 @@ await writeFile('./report.pdf', bytes);
 ```
 
 - `upload(bytes, { name, mimeType })` takes a `Uint8Array` or a `Blob`, never a path. `get(id)` resolves to a ref and `download({ id })` to the bytes.
-- A file is at most 20 MiB, is created in the client's `teamId` and lives 72 hours. A replayed execution can return refs to files that have expired.
+- A file is created in the client's `teamId` and lives 72 hours. A replayed execution can return refs to files that have expired.
+- Downloads and Endpoint file use count as data transfer; uploads are free. The size limit depends on your plan, and is never more than 20 MiB.
 - The API token needs `endpoint-files:write` to upload and `endpoint-files:read` to get or download. `endpoints:run` grants neither.
-- Bytes travel over short-lived links, without your token. `download` follows a redirect to its link through `Make.fetch`, so it needs `@makehq/sdk` 1.17.0 or later, and headers you set on the `Make` client reach the file storage as well. A custom `Transport` needs a `sendRaw` method for it.
+- Bytes travel over short-lived links, without your token. `download` follows a redirect to its link through `Make.fetch`, so it needs `@makehq/sdk` 1.8.1 or later, and headers you set on the `Make` client reach the file storage as well. A custom `Transport` needs a `sendRaw` method for it.
 - Upload and download links are secrets: if you call the files API yourself, never log or store `upload.url` from the create reply, or the link a download redirects to, as anyone who has one can use it until it expires. Node.js itself prints request URLs, signed links included, when `NODE_DEBUG=fetch` or `NODE_DEBUG=undici` is set in your process, and HTTP tracing in your process may record them too.
 - This is tested on Node.js only, not in browsers.
 - Endpoint files aren't enabled everywhere yet. Where they aren't, calls fail with `Endpoint files are not enabled on this environment.` or `Endpoint files are not available.`
@@ -160,6 +161,8 @@ await writeFile('./report.pdf', bytes);
 ### Errors
 
 There's no SDK-specific error type. A failing call rejects with whatever the transport throws; for `SdkTransport`, that's the `Make.fetch` rejection. A failed transfer of a file's bytes on upload rejects with a plain `Error`, and a download of a missing or inaccessible file names it in the rejection's message.
+
+Creating a file and downloading one are sent once, even when your `Make` client has retries on (with `@makehq/sdk` older than 1.8.1, an upload follows the client). While your organization or team is paused both fail with HTTP 429, and a file over your plan's size limit fails to upload with HTTP 413; the error's `message` says why.
 
 ## CLI
 
@@ -223,7 +226,7 @@ For agents that don't load skills, `make-endpoints-cli agent --snippet` prints t
 4. `make-endpoints-cli connections list --team-id <id> --app <app> --endpoint <endpoint>` gives the connection id; prefer a row with `"scoped": true`, but `false` only means Make couldn't confirm the scopes.
 5. `make-endpoints-cli <app> <endpoint> --team-id <id> --connection-id <id> --<field> <value>` calls it; `--input '{...}'` passes the whole input as JSON, `--confidential` keeps the data out of Make's execution log, `--idempotency-key <key>` (unique per call, reused on every retry of it) stops a retry from running the endpoint twice. The JSON is always `{ output, execution }`: read the endpoint's result from `.output`.
 
-Files in inputs and outputs are refs (`{ id, name, mimeType, size }`), not bytes: `make-endpoints-cli files upload <path> --team-id <id>` prints a ref to put in `--input`, and `make-endpoints-cli files download <id> --out <file>` saves one. They need the scopes `endpoint-files:write` and `endpoint-files:read`, which `endpoints:run` doesn't grant.
+Files in inputs and outputs are refs (`{ id, name, mimeType, size }`), not bytes: `make-endpoints-cli files upload <path> --team-id <id>` prints a ref to put in `--input`, and `make-endpoints-cli files download <id> --out <file>` saves one. They need the scopes `endpoint-files:write` and `endpoint-files:read`, which `endpoints:run` doesn't grant. Downloads, and endpoints reading a file, count as data transfer; uploads are free. The size limit depends on the plan.
 
 Output is JSON. Exit code 2 is a Make API error, 1 a usage error or a failed upload. Never guess ids. Full guide: `make-endpoints-cli agent`.
 ```

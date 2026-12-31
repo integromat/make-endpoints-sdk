@@ -75,11 +75,14 @@ export const uploadFile = async (
 	{ name, mimeType }: FileMetadata,
 ): Promise<MakeFileRef> => {
 	const size = ArrayBuffer.isView(bytes) ? bytes.byteLength : bytes.size;
+	// Sent once: a refusal for a paused organization isn't one to retry, and repeating a create that
+	// failed on the server could leave a second file.
 	const { body } = await transport
 		.send<{ file: MakeFileRef; upload: UploadLink }>({
 			method: 'POST',
 			path: FILES_PATH,
 			body: { teamId, name, mimeType, size },
+			retry: false,
 		})
 		.catch((error: unknown) => {
 			// The reply holds the upload link, and errors of `fetch` and of parsing can quote it.

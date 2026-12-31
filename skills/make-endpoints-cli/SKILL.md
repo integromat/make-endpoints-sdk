@@ -115,9 +115,12 @@ make-endpoints-cli files download <file-id> --out <file>      # saves the bytes
 
 To send a file, upload it to the team you call in, then put the ref, or just `{"id": "..."}`, in `--input` where
 the endpoint takes a file. A path (`@file`) doesn't work there. Upload guesses `mimeType` from the extension;
-`--mime-type` overrides it. A file is at most 20 MiB and lives 72 hours. To pass an output file on to another
-endpoint, pass its ref; download it only when you need the content. A replayed call (`execution.replayed`) can
-return refs to files that have expired.
+`--mime-type` overrides it. A file lives 72 hours. To pass an output file on to another endpoint, pass its ref;
+download it only when you need the content. A replayed call (`execution.replayed`) can return refs to files that
+have expired.
+
+Downloads, and endpoints reading a file, count as data transfer; uploads are free. The size limit depends on the
+plan, and is never more than 20 MiB.
 
 ## Errors
 
@@ -135,6 +138,8 @@ return refs to files that have expired.
 | `Error [400]: Endpoint files are not enabled` or `Error [404]: Endpoint files are not available.` | Make hasn't enabled files. Stop and tell the user. |
 | `Error [404]` or `[403]` from `files get` or `files download`   | The file expired, was never uploaded or belongs to a team the user can't access. Upload it again, or repeat the call that returned it. |
 | `Error: Upload of file ... failed` (exit 1)                     | Run `files upload` again. It creates a new file with a new id.                   |
+| `Error [413]` from `files upload`                               | The file is over the plan's size limit. Tell the user.                           |
+| `Error [429]` from `files upload` or `files download`           | Don't retry at once. If the message says the organization or team is paused, stop and tell the user. |
 
 ## Not covered here
 

@@ -15,7 +15,10 @@ const _toFetchOptions = (request: TransportRequest): FetchOptions => ({
 	...(request.headers ? { headers: request.headers } : {}),
 	...(request.body ? { body: request.body } : {}),
 	...(request.query ? { query: Object.fromEntries(request.query) } : {}),
+	...(request.retry === false ? { retry: false } : {}),
 });
+
+const NO_RESPONSE_HOOK = 'Downloading files needs @makehq/sdk 1.8.1 or later.';
 
 type HttpError = Error & { statusCode: number; apiError?: unknown };
 
@@ -56,14 +59,18 @@ export class SdkTransport implements Transport {
 
 	/**
 	 * `Make.fetch` decodes bodies by content type, but reports the response before it does
-	 * (`@makehq/sdk` 1.17.0 and later), so a clone taken there keeps the bytes. A redirect is
+	 * (`@makehq/sdk` 1.8.1 and later), so a clone taken there keeps the bytes. A redirect is
 	 * followed by `fetch` itself, which drops the token when it leads to another origin.
+	 *
+	 * Each request is billed for the file's size, so it's sent once: a retry, also one after the
+	 * storage failed, would ask the API for another link.
 	 */
 	public async sendRaw(request: TransportRequest): Promise<TransportResponse<Uint8Array>> {
+		await this.#requireResponseHook();
 		let response: Response | undefined;
 		// Declared apart from the call, as older versions' options have no `onResponse`.
 		const options = {
-			..._toFetchOptions(request),
+			..._toFetchOptions({ ...request, retry: false }),
 			onResponse: (received: Response): void => {
 				response = received.clone();
 			},
@@ -80,13 +87,34 @@ export class SdkTransport implements Transport {
 			}
 		}
 		if (!response) {
-			throw new Error('Downloading files needs @makehq/sdk 1.17.0 or later.');
+			throw new Error(NO_RESPONSE_HOOK);
 		}
 		try {
 			return { body: new Uint8Array(await response.arrayBuffer()) };
 		} catch (error) {
 			throw _downloadFailed(error);
 		}
+	}
+
+	/**
+	 * Throws for a `@makehq/sdk` without `onResponse` before the file is requested, as that request
+	 * is billed and its bytes couldn't be returned. A `data:` URL is answered inside the process, so
+	 * this sends nothing.
+	 */
+	async #requireResponseHook(): Promise<void> {
+		let reported = false;
+		const options = {
+			onResponse: (): void => {
+				reported = true;
+			},
+		};
+		try {
+			await this.#sdk.fetch('data:,', options);
+		} catch {
+			// A `fetch` that takes no `data:` URL tells nothing about the version.
+			return;
+		}
+		if (!reported) throw new Error(NO_RESPONSE_HOOK);
 	}
 
 	public async callEndpoint<OUTPUT>(
