@@ -62,11 +62,12 @@ The package ships **both ESM and CommonJS**, built by two `tsc` runs with no bun
 
 ## Tests
 
-- `src/test/transport/sdk-transport.spec.ts` covers the runtime through `execute()` and doesn't depend on generated content.
+- `src/test/transport/sdk-transport.spec.ts` covers the runtime through `execute()` and doesn't depend on generated content. It also moves file bytes with a real `Make` against two local servers, which is what shows that no token reaches a link.
+- `src/test/files.spec.ts` covers `files` with `fetch` stubbed, and `src/test/cli/files-command.spec.ts` its commands.
 - `src/test/generated-endpoints.spec.ts` drives every generated endpoint through this repository's runtime without naming specific ones, so catalog changes from syncs can't break it.
   - It fails on an empty catalog, so a sync that removed every endpoint can't be published. It also fails on the placeholder catalog that existed before the first sync.
   - Don't add specs that name specific generated endpoints. Syncs land on `main` without review, and `publish.yml` runs the tests, so such a spec could block every release.
-- `src/test/tools.spec.ts` and `src/test/cli/*.spec.ts` use hand-written definitions from `src/test/fixtures/`, never the generated catalog, for the same reason. CLI specs run a fresh `createProgram()` with `Make` mocked and `process.exit`/stdout/stderr stubbed.
+- `src/test/tools.spec.ts` and `src/test/cli/*.spec.ts` use hand-written definitions from `src/test/fixtures/`, never the generated catalog, for the same reason. CLI specs run a fresh `createProgram()` with `Make` mocked (`files-command.spec.ts` stubs `fetch` instead) and `process.exit`/stdout/stderr stubbed.
   - `discovery-commands.spec.ts` also mocks `Make`'s namespaces (`users`, `organizations`, `teams`, `connections`): the real `Make` binds `fetch` into them at construction, and the SDK tools call namespace methods. It runs the real `@makehq/sdk/tools`.
 
 ## Release

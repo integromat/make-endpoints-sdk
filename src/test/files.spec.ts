@@ -237,12 +237,13 @@ describe('files.download', () => {
 	it.each([
 		[400, 'Feature flag is disabled', 'Endpoint files are not enabled on this environment.'],
 		[401, 'Access denied.', 'Required scope: endpoint-files:read'],
+		[404, 'Endpoint files are not available.', undefined],
 	])('leaves HTTP %i as the API words it', async (status, message, detail) => {
 		fetchMock.mockResolvedValueOnce(apiError(status, message, detail));
 
 		const error = await rejectionOf(createSdk().files.download(REF));
 
-		expect(error).toMatchObject({ statusCode: status, message: detail });
+		expect(error).toMatchObject({ statusCode: status, message: detail ?? message });
 	});
 
 	it('rejects with a transport that cannot return bytes', async () => {

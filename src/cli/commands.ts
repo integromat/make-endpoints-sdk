@@ -106,6 +106,7 @@ const _getOrCreateGroup = (
 	return group;
 };
 
+/** A `--team-id` value as the number the API takes. */
 export const parseTeamId = (teamId: string): number => {
 	if (!/^\d+$/.test(teamId)) {
 		throw new Error(`Invalid team ID "${teamId}", expected an integer.`);

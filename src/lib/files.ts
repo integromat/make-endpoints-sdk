@@ -95,11 +95,13 @@ export const downloadFile = async (
 		return body;
 	} catch (error) {
 		// The API and the file storage can both answer 403 or 404, and only the status tells. The
-		// error stays the same object, so it keeps its class and `statusCode`.
+		// error stays the same object, so it keeps its class and `statusCode`. The one 404 that isn't
+		// about this file says that there are no files at all.
 		if (
 			error instanceof Error &&
 			'statusCode' in error &&
-			(error.statusCode === 403 || error.statusCode === 404)
+			(error.statusCode === 403 || error.statusCode === 404) &&
+			!error.message.startsWith('Endpoint files are not available')
 		) {
 			error.message = `Could not download file ${id}: ${error.message.replace(/\.$/, '')}. It may have expired (files live 72 hours, and a replayed execution can return refs to expired files), its bytes may never have been uploaded, or you may have no access to its team.`;
 		}
