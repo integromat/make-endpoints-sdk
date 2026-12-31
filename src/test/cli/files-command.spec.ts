@@ -147,6 +147,23 @@ describe('files get', () => {
 
 		expect(stderr).toContain('Error [404]: File not found or expired.');
 	});
+
+	it.each([
+		['with its reason phrase', 'Gateway Timeout', 'Error [504]: Gateway Timeout'],
+		['without one, as on HTTP/2', '', 'Error [504]: HTTP 504'],
+	])('reports a plain-text error %s', async (_label, statusText, message) => {
+		fetchMock.mockResolvedValueOnce(
+			new Response('upstream unavailable', {
+				status: 504,
+				statusText,
+				headers: { 'content-type': 'text/plain' },
+			}),
+		);
+
+		await expect(run(['files', 'get', REF.id])).rejects.toMatchObject({ code: 2 });
+
+		expect(stderr).toBe(`${message}\n`);
+	});
 });
 
 describe('files download', () => {
