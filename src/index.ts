@@ -7,6 +7,8 @@ export type {
 	EndpointExecution,
 	EndpointJsonSchema,
 	EndpointResult,
+	MakeFileInput,
+	MakeFileRef,
 } from './lib/shared.ts';
 export { SdkTransport } from './lib/transport/sdk-transport.ts';
 export type {
