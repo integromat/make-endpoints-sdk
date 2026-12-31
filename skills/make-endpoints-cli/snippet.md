@@ -10,4 +10,4 @@
 
 Files in inputs and outputs are refs (`{ id, name, mimeType, size }`), not bytes: `make-endpoints-cli files upload <path> --team-id <id>` prints a ref to put in `--input`, and `make-endpoints-cli files download <id> --out <file>` saves one. They need the scopes `endpoint-files:write` and `endpoint-files:read`, which `endpoints:run` doesn't grant.
 
-Output is JSON. Exit code 2 is a Make API error, 1 a usage error. Never guess ids. Full guide: `make-endpoints-cli agent`.
+Output is JSON. Exit code 2 is a Make API error, 1 a usage error or a failed upload. Never guess ids. Full guide: `make-endpoints-cli agent`.

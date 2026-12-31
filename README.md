@@ -158,7 +158,7 @@ await writeFile('./report.pdf', bytes);
 
 ### Errors
 
-There's no SDK-specific error type. A failing call rejects with whatever the transport throws; for `SdkTransport`, that's the `Make.fetch` rejection. A failed transfer of a file's bytes on upload rejects with a plain `Error`, and a download that answers 403 or 404 names the file in the rejection's message.
+There's no SDK-specific error type. A failing call rejects with whatever the transport throws; for `SdkTransport`, that's the `Make.fetch` rejection. A failed transfer of a file's bytes on upload rejects with a plain `Error`, and a download of a missing or inaccessible file names it in the rejection's message.
 
 ## CLI
 
@@ -224,7 +224,7 @@ For agents that don't load skills, `make-endpoints-cli agent --snippet` prints t
 
 Files in inputs and outputs are refs (`{ id, name, mimeType, size }`), not bytes: `make-endpoints-cli files upload <path> --team-id <id>` prints a ref to put in `--input`, and `make-endpoints-cli files download <id> --out <file>` saves one. They need the scopes `endpoint-files:write` and `endpoint-files:read`, which `endpoints:run` doesn't grant.
 
-Output is JSON. Exit code 2 is a Make API error, 1 a usage error. Never guess ids. Full guide: `make-endpoints-cli agent`.
+Output is JSON. Exit code 2 is a Make API error, 1 a usage error or a failed upload. Never guess ids. Full guide: `make-endpoints-cli agent`.
 ```
 
 ### Discovering endpoints
