@@ -5,7 +5,7 @@ import type { EndpointTool, UsableEndpointPackage } from '../lib/tools.ts';
 import { listUsableEndpoints } from '../lib/tools.ts';
 
 import type { GlobalOptions } from './commands.ts';
-import { createMakeClient, deriveActionName, exitWithError } from './commands.ts';
+import { createMakeClient, deriveActionName, exitWithError, parseTeamId } from './commands.ts';
 import { formatOutput } from './output.ts';
 
 type DefinedTool = EndpointTool & { definition: EndpointDefinition };
@@ -79,13 +79,6 @@ const _listEndpoints = (tools: DefinedTool[]): Record<string, unknown>[] => {
 		connectionTypes: Object.keys(tool.definition.accounts),
 		scopes: _scopesOf(tool.definition),
 	}));
-};
-
-const _parseTeamId = (teamId: string): number => {
-	if (!/^\d+$/.test(teamId)) {
-		throw new Error(`Invalid team ID "${teamId}", expected an integer.`);
-	}
-	return Number(teamId);
 };
 
 const _listUsableApps = (packages: UsableEndpointPackage[]): Record<string, unknown>[] => {
@@ -206,7 +199,7 @@ export const registerCatalogCommands = (program: Command, tools: EndpointTool[])
 					return;
 				}
 				try {
-					const teamId = _parseTeamId(options.teamId);
+					const teamId = parseTeamId(options.teamId);
 					const appVersion = version === undefined ? undefined : _parseVersion(version);
 					const { make } = await createMakeClient(cmd);
 					const packages = await listUsableEndpoints(make, teamId);

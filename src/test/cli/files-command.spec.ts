@@ -1,0 +1,184 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createProgram } from '../../cli/program.ts';
+import { buildEndpointTools } from '../../lib/tools.ts';
+import { DEFINITIONS } from '../fixtures/endpoint-definitions.ts';
+
+class ExitError extends Error {
+	constructor(readonly code: number | string | null | undefined) {
+		super(`process.exit(${code})`);
+	}
+}
+
+const REF = { id: 'file-1', name: 'invoice.pdf', mimeType: 'application/pdf', size: 4 };
+// Not valid UTF-8, so decoding it as text would corrupt it.
+const BYTES = new Uint8Array([0x25, 0xff, 0x00, 0xfe]);
+const UPLOAD = {
+	method: 'PUT',
+	url: 'https://storage.example.com/file-1?signature=secret',
+	headers: { 'Content-Type': 'application/pdf', 'Content-Length': '4' },
+	expiresAt: '2030-01-01T00:00:00.000Z',
+};
+const FILES_URL = 'https://eu1.make.com/api/v2/endpoints/v1/files';
+
+const fetchMock = vi.fn<typeof fetch>();
+let stdout: string;
+let stderr: string;
+let directory: string;
+
+const json = (body: unknown, status = 200): Response => {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { 'content-type': 'application/json' },
+	});
+};
+
+const run = (args: string[]): Promise<unknown> => {
+	const program = createProgram({ version: '0.0.0', tools: buildEndpointTools(DEFINITIONS) });
+	return program.parseAsync(args, { from: 'user' });
+};
+
+const upload = async (fileName: string, ...flags: string[]): Promise<Record<string, unknown>> => {
+	const path = join(directory, fileName);
+	await writeFile(path, BYTES);
+	fetchMock.mockResolvedValueOnce(json({ file: REF, upload: UPLOAD }));
+	fetchMock.mockResolvedValueOnce(new Response(null));
+	await run(['files', 'upload', path, '--team-id', '77', ...flags]);
+	return JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+};
+
+beforeEach(async () => {
+	stdout = '';
+	stderr = '';
+	directory = await mkdtemp(join(tmpdir(), 'files-command-'));
+	fetchMock.mockReset();
+	vi.stubGlobal('fetch', fetchMock);
+	vi.stubEnv('MAKE_API_KEY', 'api-key');
+	vi.stubEnv('MAKE_ZONE', 'eu1.make.com');
+	vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+		stdout += String(chunk);
+		return true;
+	});
+	vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+		stderr += String(chunk);
+		return true;
+	});
+	vi.spyOn(process, 'exit').mockImplementation((code) => {
+		throw new ExitError(code);
+	});
+});
+
+afterEach(async () => {
+	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
+	await rm(directory, { recursive: true, force: true });
+});
+
+describe('files upload', () => {
+	it('uploads the file under its own name and prints the ref', async () => {
+		const body = await upload('invoice.pdf');
+
+		expect(body).toEqual({
+			teamId: 77,
+			name: 'invoice.pdf',
+			mimeType: 'application/pdf',
+			size: 4,
+		});
+		expect(fetchMock.mock.calls[1]?.[0]).toBe(UPLOAD.url);
+		expect(JSON.parse(stdout)).toEqual(REF);
+	});
+
+	it.each([
+		['photo.JPG', [], 'image/jpeg'],
+		['data.bin', [], 'application/octet-stream'],
+		['Makefile', [], 'application/octet-stream'],
+		['data.bin', ['--mime-type', 'text/csv'], 'text/csv'],
+	])('sends %s %j as %s', async (fileName, flags, mimeType) => {
+		await expect(upload(fileName, ...flags)).resolves.toHaveProperty('mimeType', mimeType);
+	});
+
+	it('exits with 1 when the bytes cannot be put', async () => {
+		const path = join(directory, 'invoice.pdf');
+		await writeFile(path, BYTES);
+		fetchMock.mockResolvedValueOnce(json({ file: REF, upload: UPLOAD }));
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }));
+
+		await expect(run(['files', 'upload', path, '--team-id', '77'])).rejects.toMatchObject({
+			code: 1,
+		});
+
+		expect(stderr).toContain('Upload of file file-1 failed');
+		expect(stderr).not.toContain('signature');
+		expect(stdout).toBe('');
+	});
+
+	it.each([
+		['a file that does not exist', ['missing.pdf', '--team-id', '77'], 'ENOENT'],
+		['a team id that is no integer', ['missing.pdf', '--team-id', 'x'], 'Invalid team ID "x"'],
+		['no team id', ['missing.pdf'], "required option '--team-id <id>' not specified"],
+	])('exits with 1 for %s, calling nothing', async (_label, args, message) => {
+		await expect(run(['files', 'upload', ...args])).rejects.toMatchObject({ code: 1 });
+
+		expect(stderr).toContain(message);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('files get', () => {
+	it('prints the ref', async () => {
+		fetchMock.mockResolvedValueOnce(json(REF));
+
+		await run(['files', 'get', REF.id]);
+
+		expect(fetchMock.mock.calls[0]?.[0]).toBe(`${FILES_URL}/file-1`);
+		expect(JSON.parse(stdout)).toEqual(REF);
+	});
+
+	it('exits with 2 on an API error', async () => {
+		fetchMock.mockResolvedValueOnce(json({ message: 'File not found or expired.' }, 404));
+
+		await expect(run(['files', 'get', REF.id])).rejects.toMatchObject({ code: 2 });
+
+		expect(stderr).toContain('Error [404]: File not found or expired.');
+	});
+});
+
+describe('files download', () => {
+	it('writes the bytes to --out and says so', async () => {
+		const out = join(directory, 'report.pdf');
+		await writeFile(out, 'an earlier, longer file');
+		fetchMock.mockResolvedValueOnce(
+			new Response(BYTES, { headers: { 'content-type': 'application/pdf' } }),
+		);
+
+		await run(['files', 'download', REF.id, '--out', out]);
+
+		expect(fetchMock.mock.calls[0]?.[0]).toBe(`${FILES_URL}/file-1/content`);
+		expect(new Uint8Array(await readFile(out))).toEqual(BYTES);
+		expect(JSON.parse(stdout)).toEqual({ id: REF.id, out, size: 4 });
+	});
+
+	it('exits with 2 and writes nothing when the download fails', async () => {
+		const out = join(directory, 'report.pdf');
+		fetchMock.mockResolvedValueOnce(json({ message: 'File not found or expired.' }, 404));
+
+		await expect(run(['files', 'download', REF.id, '--out', out])).rejects.toMatchObject({
+			code: 2,
+		});
+
+		expect(stderr).toContain('Error [404]: Could not download file file-1');
+		await expect(readFile(out)).rejects.toThrow('ENOENT');
+	});
+
+	it('needs --out', async () => {
+		await expect(run(['files', 'download', REF.id])).rejects.toMatchObject({ code: 1 });
+
+		expect(stderr).toContain("required option '--out <file>' not specified");
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});

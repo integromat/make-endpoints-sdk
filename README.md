@@ -126,9 +126,39 @@ const { output, execution } = await sdk.execute<GetDocumentOutput>(
 );
 ```
 
+### Files
+
+A file in an endpoint's input or output is a ref, `MakeFileRef` (`{ id, name, mimeType, size }`), never the bytes. Endpoint calls don't upload or download anything. `files` does, on `EndpointsSdk` and on every scoped client:
+
+```ts
+import { readFile, writeFile } from 'node:fs/promises';
+import type { MakeFileRef } from '@makehq/endpoints-sdk';
+
+// Send: upload the bytes, then pass the ref (or just `{ id }`) where an input takes a file.
+const invoice = await sdk.files.upload(await readFile('./invoice.pdf'), {
+	name: 'invoice.pdf',
+	mimeType: 'application/pdf',
+});
+
+// Receive: the ref is part of the output. Pass it to the next call, or read its bytes.
+const { output } = await sdk.execute<{ file: MakeFileRef }>(
+	{ appName: 'app#my-app', appVersion: 1, endpointName: 'exportReport' },
+	{ input: {}, connectionId: 42 },
+);
+const bytes = await sdk.files.download(output.file); // Uint8Array
+await writeFile('./report.pdf', bytes);
+```
+
+- `upload(bytes, { name, mimeType })` takes a `Uint8Array` or a `Blob`, never a path. `get(id)` resolves to a ref and `download({ id })` to the bytes.
+- A file is at most 20 MiB, is created in the client's `teamId` and lives 72 hours. A replayed execution can return refs to files that have expired.
+- The API token needs `endpoint-files:write` to upload and `endpoint-files:read` to get or download. `endpoints:run` grants neither.
+- Bytes travel over short-lived links, without your token. `download` follows a redirect to its link through `Make.fetch`, so it needs `@makehq/sdk` 1.17.0 or later, and headers you set on the `Make` client reach the file storage as well. A custom `Transport` needs a `sendRaw` method for it.
+- This is tested on Node.js only, not in browsers.
+- Endpoint files aren't enabled everywhere yet. Where they aren't, calls fail with `Endpoint files are not enabled on this environment.` or `Endpoint files are not available.`
+
 ### Errors
 
-There's no SDK-specific error type. A failing call rejects with whatever the transport throws; for `SdkTransport`, that's the `Make.fetch` rejection.
+There's no SDK-specific error type. A failing call rejects with whatever the transport throws; for `SdkTransport`, that's the `Make.fetch` rejection. A failed transfer of a file's bytes on upload rejects with a plain `Error`, and a download that answers 403 or 404 names the file in the rejection's message.
 
 ## CLI
 
@@ -192,6 +222,8 @@ For agents that don't load skills, `make-endpoints-cli agent --snippet` prints t
 4. `make-endpoints-cli connections list --team-id <id> --app <app> --endpoint <endpoint>` gives the connection id; prefer a row with `"scoped": true`, but `false` only means Make couldn't confirm the scopes.
 5. `make-endpoints-cli <app> <endpoint> --team-id <id> --connection-id <id> --<field> <value>` calls it; `--input '{...}'` passes the whole input as JSON, `--confidential` keeps the data out of Make's execution log, `--idempotency-key <key>` (unique per call, reused on every retry of it) stops a retry from running the endpoint twice. The JSON is always `{ output, execution }`: read the endpoint's result from `.output`.
 
+Files in inputs and outputs are refs (`{ id, name, mimeType, size }`), not bytes: `make-endpoints-cli files upload <path> --team-id <id>` prints a ref to put in `--input`, and `make-endpoints-cli files download <id> --out <file>` saves one. They need the scopes `endpoint-files:write` and `endpoint-files:read`, which `endpoints:run` doesn't grant.
+
 Output is JSON. Exit code 2 is a Make API error, 1 a usage error. Never guess ids. Full guide: `make-endpoints-cli agent`.
 ```
 
@@ -247,6 +279,18 @@ make-endpoints-cli endpoints execute --app-name app#my-app --app-version 1 --end
 The JSON output is always `{ "output": ..., "execution": { "id": ... } }`. `--idempotency-key <key>` makes a call safe to retry (see [Low-level escape hatch](#low-level-escape-hatch)); `execution.replayed` is then `true` when the output comes from an earlier run.
 
 `--output json|compact|table` sets the output format (default `json`). An endpoint call prints as a table with one row of `output` and `execution` columns, so read its fields from `json` or `compact`. The table is colored only when stdout is a terminal and `NO_COLOR` is unset, so piped output stays plain. Failed API calls exit with code `2` and other errors with code `1`, as in `make-cli`.
+
+### Files
+
+Endpoint commands take and print file refs. These commands move the bytes (see [Files](#files) for limits and scopes):
+
+```sh
+make-endpoints-cli files upload ./invoice.pdf --team-id 77        # prints the ref
+make-endpoints-cli files get <id>                                  # prints the ref
+make-endpoints-cli files download <id> --out report.pdf
+```
+
+To send a file, put its ref, or just `{"id":"..."}`, in `--input`; a path doesn't work there. `upload` guesses the MIME type from the extension, and `--mime-type` overrides it. `download` overwrites `--out`.
 
 ## Tool definitions
 

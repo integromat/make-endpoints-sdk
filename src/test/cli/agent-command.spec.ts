@@ -134,6 +134,8 @@ describe('agent', () => {
 			'make-endpoints-cli describe <app> <endpoint>',
 			'make-endpoints-cli connections list --team-id <id> --app <app> --endpoint <endpoint>',
 			'make-endpoints-cli <app> <endpoint> --team-id <id> --connection-id <id>',
+			'make-endpoints-cli files upload <path> --team-id <id>',
+			'make-endpoints-cli files download <id> --out <file>',
 			'make-endpoints-cli agent',
 		]) {
 			expect(stdout).toContain(command);
@@ -185,8 +187,17 @@ describe('SKILL.md', () => {
 			.map((tokens) => resolveMention(program, tokens));
 
 		expect(mentions.length).toBeGreaterThanOrEqual(8);
-		expect(new Set(resolved.map((path) => path[0]))).toEqual(
-			expect.objectContaining(new Set(['whoami', 'list', 'describe', 'connections', 'endpoints'])),
+		expect(resolved.map((path) => path.join(' '))).toEqual(
+			expect.arrayContaining([
+				'whoami',
+				'list',
+				'describe',
+				'connections list',
+				'endpoints execute',
+				'files upload',
+				'files get',
+				'files download',
+			]),
 		);
 	});
 });

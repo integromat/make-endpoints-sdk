@@ -1,0 +1,115 @@
+import type { MakeFileRef } from './shared.ts';
+import type { Transport } from './transport/transport.ts';
+
+const FILES_PATH = '/endpoints/v1/files';
+
+/** Where to `PUT` the bytes of a new file. The headers are signed, so they're sent as given. */
+type UploadLink = {
+	method: 'PUT';
+	url: string;
+	headers: Record<string, string>;
+	expiresAt: string;
+};
+
+type FileMetadata = Pick<MakeFileRef, 'name' | 'mimeType'>;
+
+type UploadContext = {
+	transport: Transport;
+	teamId: number;
+};
+
+/**
+ * The calls that move file bytes. Endpoint calls never upload or download anything: their inputs and
+ * outputs only hold refs.
+ */
+export type EndpointFiles = {
+	/** Creates a file in the team and sends its bytes. Needs the `endpoint-files:write` scope. */
+	upload: (bytes: Blob | Uint8Array, file: FileMetadata) => Promise<MakeFileRef>;
+	/** The ref of a file. Needs the `endpoint-files:read` scope. */
+	get: (id: string) => Promise<MakeFileRef>;
+	/** The bytes of a file. Needs the `endpoint-files:read` scope. */
+	download: (file: Pick<MakeFileRef, 'id'>) => Promise<Uint8Array>;
+};
+
+/**
+ * Sends the bytes to the upload link with plain `fetch`: the link authorizes itself, so it must not
+ * get the headers of an API call, least of all the token. Errors never include the link.
+ */
+const _putBytes = async (
+	{ method, url, headers }: UploadLink,
+	bytes: Blob | Uint8Array,
+	fileId: string,
+): Promise<void> => {
+	const failed = `Upload of file ${fileId} failed`;
+	const advice =
+		"Upload links last 5 minutes and can't be renewed: upload again, which creates a new file.";
+	let response: Response;
+	try {
+		response = await fetch(url, { method, headers, body: bytes });
+	} catch (cause) {
+		throw new Error(`${failed}: the upload link couldn't be reached. ${advice}`, { cause });
+	}
+	if (!response.ok) {
+		throw new Error(
+			`${failed}: the upload link answered ${response.status} ${response.statusText}. ${advice}`,
+		);
+	}
+};
+
+/** Creates a file in the team, sends its bytes and resolves to its ref. */
+export const uploadFile = async (
+	{ transport, teamId }: UploadContext,
+	bytes: Blob | Uint8Array,
+	{ name, mimeType }: FileMetadata,
+): Promise<MakeFileRef> => {
+	const size = ArrayBuffer.isView(bytes) ? bytes.byteLength : bytes.size;
+	const { body } = await transport.send<{ file: MakeFileRef; upload: UploadLink }>({
+		method: 'POST',
+		path: FILES_PATH,
+		body: { teamId, name, mimeType, size },
+	});
+	await _putBytes(body.upload, bytes, body.file.id);
+	return body.file;
+};
+
+/** Resolves to the ref of a file. */
+export const getFile = async (transport: Transport, id: string): Promise<MakeFileRef> => {
+	const { body } = await transport.send<MakeFileRef>({
+		path: `${FILES_PATH}/${encodeURIComponent(id)}`,
+	});
+	return body;
+};
+
+/** Resolves to the bytes of a file. */
+export const downloadFile = async (
+	transport: Transport,
+	{ id }: Pick<MakeFileRef, 'id'>,
+): Promise<Uint8Array> => {
+	if (!transport.sendRaw) {
+		throw new Error('This transport cannot download files, as it has no "sendRaw" method.');
+	}
+	try {
+		const { body } = await transport.sendRaw({
+			path: `${FILES_PATH}/${encodeURIComponent(id)}/content`,
+		});
+		return body;
+	} catch (error) {
+		// The API and the file storage can both answer 403 or 404, and only the status tells. The
+		// error stays the same object, so it keeps its class and `statusCode`.
+		if (
+			error instanceof Error &&
+			'statusCode' in error &&
+			(error.statusCode === 403 || error.statusCode === 404)
+		) {
+			error.message = `Could not download file ${id}: ${error.message.replace(/\.$/, '')}. It may have expired (files live 72 hours, and a replayed execution can return refs to expired files), its bytes may never have been uploaded, or you may have no access to its team.`;
+		}
+		throw error;
+	}
+};
+
+/** `files` of a client. The methods are bound, so they can be destructured like endpoint methods. */
+export const createFiles = (transport: Transport, teamId: number): EndpointFiles => ({
+	upload: (bytes, file) => uploadFile({ transport, teamId }, bytes, file),
+	get: (id) => getFile(transport, id),
+	download: (file) => downloadFile(transport, file),
+});

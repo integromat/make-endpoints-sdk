@@ -1,3 +1,5 @@
+import type { EndpointFiles } from './files.ts';
+import { createFiles } from './files.ts';
 import type { EndpointCaller, EndpointOptions, EndpointPointer } from './shared.ts';
 import type { Transport, TransportContext } from './transport/transport.ts';
 
@@ -19,12 +21,14 @@ export class BaseEndpointsSdk<ENDPOINTS> {
 	readonly #teamId: number;
 	readonly #endpointCaller: EndpointCaller;
 	readonly endpoints: ENDPOINTS;
+	readonly files: EndpointFiles;
 
 	constructor(options: EndpointsSdkOptions, catalog: EndpointsCatalog<ENDPOINTS>) {
 		this.#transport = options.transport;
 		this.#teamId = options.teamId;
 		this.#endpointCaller = this.#callEndpoint.bind(this);
 		this.endpoints = catalog(this.#endpointCaller);
+		this.files = createFiles(options.transport, options.teamId);
 	}
 
 	get #transportContext(): TransportContext {

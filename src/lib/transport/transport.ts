@@ -31,6 +31,11 @@ export type TransportResponse<BODY> = {
 
 export type Transport = {
 	send: <BODY>(request: TransportRequest) => Promise<TransportResponse<BODY>>;
+	/**
+	 * Like `send`, but resolves to the bytes of the response body, undecoded. Optional: only
+	 * `files.download` needs it.
+	 */
+	sendRaw?: (request: TransportRequest) => Promise<TransportResponse<Uint8Array>>;
 	callEndpoint: <OUTPUT>(
 		context: TransportContext,
 		pointer: EndpointPointer,
