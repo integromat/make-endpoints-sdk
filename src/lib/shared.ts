@@ -9,6 +9,22 @@ export type JSONValue =
 	| null
 	| undefined;
 
+/**
+ * A file in an endpoint's output: a reference to the file, never its bytes. `size` is in bytes.
+ * All four are always present; `name` and `mimeType` are best effort.
+ */
+export type MakeFileRef = {
+	id: string;
+	name: string;
+	mimeType: string;
+	size: number;
+};
+
+/**
+ * A file in an endpoint's input: a `MakeFileRef`, of which only `id` is required.
+ */
+export type MakeFileInput = Pick<MakeFileRef, 'id'> & Partial<MakeFileRef>;
+
 export type EndpointPointer = {
 	appName: string;
 	appVersion: number;
