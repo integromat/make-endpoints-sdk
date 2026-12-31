@@ -1,4 +1,5 @@
 import type { MakeFileRef } from './shared.ts';
+import { errorCodeSuffix } from './transport/error-code.ts';
 import type { Transport } from './transport/transport.ts';
 
 const FILES_PATH = '/endpoints/v1/files';
@@ -31,9 +32,18 @@ export type EndpointFiles = {
 	download: (file: Pick<MakeFileRef, 'id'>) => Promise<Uint8Array>;
 };
 
+/** A plain-text error reply leaves `Make.fetch` only the reason phrase, and HTTP/2 has none. */
+const _withMessage = (error: unknown): unknown => {
+	if (error instanceof Error && 'statusCode' in error && !error.message) {
+		error.message = `HTTP ${error.statusCode}`;
+	}
+	return error;
+};
+
 /**
  * Sends the bytes to the upload link with plain `fetch`: the link authorizes itself, so it must not
- * get the headers of an API call, least of all the token. Errors never include the link.
+ * get the headers of an API call, least of all the token. The link is a secret, so errors carry
+ * neither it nor what `fetch` or the storage said, not even as `cause`.
  */
 const _putBytes = async (
 	{ method, url, headers }: UploadLink,
@@ -46,13 +56,15 @@ const _putBytes = async (
 	let response: Response;
 	try {
 		response = await fetch(url, { method, headers, body: bytes });
-	} catch (cause) {
-		throw new Error(`${failed}: the upload link couldn't be reached. ${advice}`, { cause });
+	} catch (error) {
+		throw new Error(
+			`${failed}: the upload link couldn't be reached${errorCodeSuffix(error)}. ${advice}`,
+		);
 	}
 	if (!response.ok) {
-		throw new Error(
-			`${failed}: the upload link answered ${response.status} ${response.statusText}. ${advice}`,
-		);
+		const { status, statusText } = response;
+		const answer = statusText ? `${status} ${statusText}` : `HTTP ${status}`;
+		throw new Error(`${failed}: the upload link answered ${answer}. ${advice}`);
 	}
 };
 
@@ -63,20 +75,31 @@ export const uploadFile = async (
 	{ name, mimeType }: FileMetadata,
 ): Promise<MakeFileRef> => {
 	const size = ArrayBuffer.isView(bytes) ? bytes.byteLength : bytes.size;
-	const { body } = await transport.send<{ file: MakeFileRef; upload: UploadLink }>({
-		method: 'POST',
-		path: FILES_PATH,
-		body: { teamId, name, mimeType, size },
-	});
+	const { body } = await transport
+		.send<{ file: MakeFileRef; upload: UploadLink }>({
+			method: 'POST',
+			path: FILES_PATH,
+			body: { teamId, name, mimeType, size },
+		})
+		.catch((error: unknown) => {
+			// The reply holds the upload link, and errors of `fetch` and of parsing can quote it.
+			const kind = (error as Error | undefined)?.name;
+			if (kind === 'SyntaxError' || kind === 'TypeError') {
+				throw new Error(`Could not create the file: the request failed${errorCodeSuffix(error)}.`);
+			}
+			throw _withMessage(error);
+		});
 	await _putBytes(body.upload, bytes, body.file.id);
 	return body.file;
 };
 
 /** Resolves to the ref of a file. */
 export const getFile = async (transport: Transport, id: string): Promise<MakeFileRef> => {
-	const { body } = await transport.send<MakeFileRef>({
-		path: `${FILES_PATH}/${encodeURIComponent(id)}`,
-	});
+	const { body } = await transport
+		.send<MakeFileRef>({ path: `${FILES_PATH}/${encodeURIComponent(id)}` })
+		.catch((error: unknown) => {
+			throw _withMessage(error);
+		});
 	return body;
 };
 
@@ -94,6 +117,7 @@ export const downloadFile = async (
 		});
 		return body;
 	} catch (error) {
+		_withMessage(error);
 		// The API and the file storage can both answer 403 or 404, and only the status tells. The
 		// error stays the same object, so it keeps its class and `statusCode`. The one 404 that isn't
 		// about this file says that there are no files at all.

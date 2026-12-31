@@ -5,12 +5,14 @@ import { EndpointsSdk } from '../lib/endpoints-sdk.ts';
 import { SdkTransport } from '../lib/transport/sdk-transport.ts';
 import type { Transport } from '../lib/transport/transport.ts';
 
+import { expectNoLink, signedLink } from './fixtures/signed-link.ts';
+
 const REF = { id: 'file-1', name: 'invoice.pdf', mimeType: 'application/pdf', size: 4 };
 // Not valid UTF-8, so decoding it as text would corrupt it.
 const BYTES = new Uint8Array([0x25, 0xff, 0x00, 0xfe]);
 const UPLOAD = {
 	method: 'PUT',
-	url: 'https://storage.example.com/file-1?signature=secret-signature',
+	url: signedLink('https://storage.example.com'),
 	headers: { 'Content-Type': 'application/pdf', 'Content-Length': '4' },
 	expiresAt: '2030-01-01T00:00:00.000Z',
 };
@@ -145,20 +147,45 @@ describe('files.upload', () => {
 		expect(error.message).toContain('Upload of file file-1 failed');
 		expect(error.message).toContain('403 Forbidden');
 		expect(error.message).toContain('upload again');
-		expect(error.message).not.toContain('secret-signature');
 		expect(error.message).not.toContain('AccessDenied');
+		expectNoLink(error);
 	});
 
 	it('rejects when the link cannot be reached', async () => {
 		fetchMock.mockResolvedValueOnce(json({ file: REF, upload: UPLOAD }));
-		const cause = new TypeError('fetch failed');
-		fetchMock.mockRejectedValueOnce(cause);
+		// The shape of `fetch`'s errors, which can quote the URL they were for.
+		const cause = Object.assign(new TypeError('Invalid URL'), {
+			code: 'ENOTFOUND',
+			input: UPLOAD.url,
+		});
+		fetchMock.mockRejectedValueOnce(new TypeError(`Failed on ${UPLOAD.url}`, { cause }));
 
 		const error = await rejectionOf(createSdk().files.upload(BYTES, REF));
 
-		expect(error.message).toContain("the upload link couldn't be reached");
-		expect(error.message).not.toContain('secret-signature');
-		expect(error.cause).toBe(cause);
+		expect(error.message).toContain("the upload link couldn't be reached (ENOTFOUND)");
+		expect(error.cause).toBeUndefined();
+		expectNoLink(error);
+	});
+
+	it('names only the status when the storage gives no reason', async () => {
+		respondToUpload(new Response(null, { status: 403 }));
+
+		const error = await rejectionOf(createSdk().files.upload(BYTES, REF));
+
+		expect(error.message).toContain('the upload link answered HTTP 403.');
+	});
+
+	it('does not quote a create reply it cannot read, as that holds the link', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response(`{"upload":{"url":"${UPLOAD.url}"x}}`, {
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+
+		const error = await rejectionOf(createSdk().files.upload(BYTES, REF));
+
+		expect(error.message).toBe('Could not create the file: the request failed.');
+		expectNoLink(error);
 	});
 
 	it.each([
@@ -259,5 +286,48 @@ describe('files.download', () => {
 		await expect(createSdk(new SdkTransport(make)).files.download(REF)).rejects.toThrow(
 			'@makehq/sdk 1.17.0 or later',
 		);
+	});
+});
+
+/** What web-api answers, in plain text, when it can't get a reply from the service behind it. */
+describe('a plain-text error of the API', () => {
+	const operations: [string, (sdk: EndpointsSdk) => Promise<unknown>][] = [
+		['upload', (sdk) => sdk.files.upload(BYTES, REF)],
+		['get', (sdk) => sdk.files.get(REF.id)],
+		['download', (sdk) => sdk.files.download(REF)],
+	];
+	const statuses = [
+		[500, 'Internal Server Error'],
+		[501, 'Not Implemented'],
+		[502, 'Bad Gateway'],
+		[504, 'Gateway Timeout'],
+	] as const;
+
+	const plainText = (status: number, statusText: string): Response => {
+		return new Response('upstream unavailable', {
+			status,
+			statusText,
+			headers: { 'content-type': 'text/plain' },
+		});
+	};
+
+	describe.each(operations)('to files.%s', (_name, operation) => {
+		it.each(statuses)('reports HTTP %i with its reason phrase', async (status, statusText) => {
+			fetchMock.mockResolvedValueOnce(plainText(status, statusText));
+
+			const error = await rejectionOf(operation(createSdk()));
+
+			expect(error).toBeInstanceOf(MakeError);
+			expect(error).toMatchObject({ statusCode: status, message: statusText });
+		});
+
+		it.each(statuses)('reports HTTP %i without a reason phrase', async (status) => {
+			// HTTP/2 has no reason phrases.
+			fetchMock.mockResolvedValueOnce(plainText(status, ''));
+
+			const error = await rejectionOf(operation(createSdk()));
+
+			expect(error).toMatchObject({ statusCode: status, message: `HTTP ${status}` });
+		});
 	});
 });

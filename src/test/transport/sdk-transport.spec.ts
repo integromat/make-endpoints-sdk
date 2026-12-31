@@ -1,13 +1,16 @@
 import { once } from 'node:events';
-import type { IncomingHttpHeaders, RequestListener, Server } from 'node:http';
+import type { IncomingHttpHeaders, RequestListener } from 'node:http';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type { AddressInfo, Server } from 'node:net';
+import { createServer as createSocketServer } from 'node:net';
 
 import { Make } from '@makehq/sdk';
+import type { FetchOptions } from '@makehq/sdk';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EndpointsSdk } from '../../lib/endpoints-sdk.ts';
 import { SdkTransport } from '../../lib/transport/sdk-transport.ts';
+import { expectNoLink, signedLink } from '../fixtures/signed-link.ts';
 
 const POINTER = { appName: 'google-docs', appVersion: 1, endpointName: 'getDocument' } as const;
 const INPUT = { documentId: 'doc-1', filter: 'image' };
@@ -126,14 +129,30 @@ describe('SdkTransport moving file bytes', () => {
 	const stored = { status: 200, contentType: 'application/pdf', body: bytes };
 	let storageRequests: { method: string; headers: IncomingHttpHeaders; body: Buffer }[] = [];
 	let apiAuthorizations: (string | undefined)[] = [];
+	// What the API hands out, for upload and download alike, and how the storage answers it.
+	let link: string;
+	let storageLink: string;
+	let storageReply: RequestListener | undefined;
+	let brokenLinks: Record<'invalid' | 'unreachable' | 'notHttp', string>;
 	let servers: Server[] = [];
+	let apiHost: string;
 	let sdk: EndpointsSdk;
 
-	const listen = async (handler: RequestListener): Promise<string> => {
-		const server = createServer(handler).listen(0, '127.0.0.1');
-		servers.push(server);
-		await once(server, 'listening');
+	const hostOf = async (server: Server): Promise<string> => {
+		await once(server.listen(0, '127.0.0.1'), 'listening');
 		return `127.0.0.1:${(server.address() as AddressInfo).port}`;
+	};
+
+	const listen = async (handler: RequestListener): Promise<string> => {
+		const server = createServer(handler);
+		servers.push(server);
+		return hostOf(server);
+	};
+
+	const createLocalSdk = (Client: typeof Make = Make): EndpointsSdk => {
+		const make = new Client('api-key', apiHost);
+		make.protocol = 'http';
+		return new EndpointsSdk({ transport: new SdkTransport(make), teamId: 77 });
 	};
 
 	beforeAll(async () => {
@@ -145,12 +164,26 @@ describe('SdkTransport moving file bytes', () => {
 				headers: request.headers,
 				body: Buffer.concat(chunks),
 			});
+			if (storageReply) return void storageReply(request, response);
 			if (request.method === 'PUT') return void response.end();
 			response.writeHead(stored.status, { 'content-type': stored.contentType });
 			response.end(stored.body);
 		});
-		const link = `http://${storage}/file-1?signature=secret`;
-		const api = await listen((request, response) => {
+		storageLink = signedLink(`http://${storage}`);
+		// Answers in no protocol `fetch` knows, quoting the request line, which holds the signature.
+		const notHttp = createSocketServer((socket) => {
+			socket.once('data', (data) => socket.end(`NOT ${String(data).split('\r\n')[0]}\r\n\r\n`));
+		});
+		servers.push(notHttp);
+		const closed = createSocketServer();
+		const unreachable = await hostOf(closed);
+		closed.close();
+		brokenLinks = {
+			invalid: signedLink('http://[bad'),
+			unreachable: signedLink(`http://${unreachable}`),
+			notHttp: signedLink(`http://${await hostOf(notHttp)}`),
+		};
+		apiHost = await listen((request, response) => {
 			apiAuthorizations.push(request.headers.authorization);
 			if (request.method === 'GET') return void response.writeHead(302, { location: link }).end();
 			response.writeHead(200, { 'content-type': 'application/json' });
@@ -169,14 +202,12 @@ describe('SdkTransport moving file bytes', () => {
 				}),
 			);
 		});
-		const make = new Make('api-key', api);
-		make.protocol = 'http';
-		sdk = new EndpointsSdk({ transport: new SdkTransport(make), teamId: 77 });
+		sdk = createLocalSdk();
 	});
 
 	afterAll(() => {
 		for (const server of servers) {
-			server.closeAllConnections();
+			if ('closeAllConnections' in server) (server as ReturnType<typeof createServer>).closeAllConnections();
 			server.close();
 		}
 		servers = [];
@@ -185,6 +216,8 @@ describe('SdkTransport moving file bytes', () => {
 	beforeEach(() => {
 		storageRequests = [];
 		apiAuthorizations = [];
+		link = storageLink;
+		storageReply = undefined;
 		Object.assign(stored, { status: 200, contentType: 'application/pdf', body: bytes });
 	});
 
@@ -230,5 +263,97 @@ describe('SdkTransport moving file bytes', () => {
 			statusCode: status,
 			message: expect.stringContaining('Could not download file file-1'),
 		});
+	});
+
+	const failureOf = async (promise: Promise<unknown>): Promise<Error> => {
+		return promise.then(
+			() => {
+				throw new Error('Expected a rejection.');
+			},
+			(error: Error) => error,
+		);
+	};
+
+	it.each(['invalid', 'unreachable', 'notHttp'] as const)(
+		'keeps the link out of a failed upload: %s link',
+		async (kind) => {
+			link = brokenLinks[kind];
+
+			const error = await failureOf(sdk.files.upload(bytes, ref));
+
+			expect(error.message).toContain('Upload of file file-1 failed');
+			expectNoLink(error);
+		},
+	);
+
+	it.each(['invalid', 'unreachable', 'notHttp'] as const)(
+		'keeps the link out of a failed download: %s link',
+		async (kind) => {
+			link = brokenLinks[kind];
+
+			const error = await failureOf(sdk.files.download(ref));
+
+			expect(error.message).toContain('the request failed');
+			expectNoLink(error);
+		},
+	);
+
+	it('keeps the link out of a download that breaks off', async () => {
+		storageReply = (request, response) => {
+			response.writeHead(200, { 'content-type': 'application/pdf', 'content-length': '100' });
+			response.write('abc', () => request.socket.destroy());
+		};
+
+		const error = await failureOf(sdk.files.download(ref));
+
+		expect(error.message).toContain('the request failed (UND_ERR_SOCKET)');
+		expectNoLink(error);
+	});
+
+	// S3 quotes the signed request back in the XML of some errors.
+	it.each([403, 404])('keeps the link out of a %i of the storage', async (status) => {
+		storageReply = (request, response) => {
+			response.writeHead(status, { 'content-type': 'application/xml' });
+			response.end(`<Error><StringToSign>${request.url}</StringToSign></Error>`);
+		};
+
+		expectNoLink(await failureOf(sdk.files.download(ref)));
+		expectNoLink(await failureOf(sdk.files.upload(bytes, ref)));
+	});
+
+	it('keeps the link out of a JSON error that quotes it, such as a proxy might send', async () => {
+		storageReply = (_request, response) => {
+			response.writeHead(403, { 'content-type': 'application/json' });
+			response.end(JSON.stringify({ message: `Blocked ${link}`, url: link }));
+		};
+
+		const error = await failureOf(sdk.files.download(ref));
+
+		expect(error).toMatchObject({ name: 'MakeError', statusCode: 403 });
+		expect(error.message).toContain('HTTP 403');
+		expectNoLink(error);
+	});
+
+	/** `Make` as it was before 1.17.0: no `onResponse`, so bodies only come back decoded. */
+	class MakeWithoutOnResponse extends Make {
+		public override async fetch<T = unknown>(url: string, options?: FetchOptions): Promise<T> {
+			const { onResponse, ...rest } = options ?? {};
+			return super.fetch<T>(url, rest);
+		}
+	}
+
+	it.each([
+		['application/pdf', bytes],
+		['application/octet-stream', bytes],
+		['text/plain', new TextEncoder().encode('plain')],
+		['application/json', new TextEncoder().encode('{ "a": 1 }')],
+		['application/json', new TextEncoder().encode('not json')],
+	])('names the @makehq/sdk version a %s download needs', async (contentType, body) => {
+		Object.assign(stored, { contentType, body });
+
+		const error = await failureOf(createLocalSdk(MakeWithoutOnResponse).files.download(ref));
+
+		expect(error.message).toBe('Downloading files needs @makehq/sdk 1.17.0 or later.');
+		expectNoLink(error);
 	});
 });

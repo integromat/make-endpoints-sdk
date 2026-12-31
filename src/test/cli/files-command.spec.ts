@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createProgram } from '../../cli/program.ts';
 import { buildEndpointTools } from '../../lib/tools.ts';
 import { DEFINITIONS } from '../fixtures/endpoint-definitions.ts';
+import { expectNoLink, signedLink } from '../fixtures/signed-link.ts';
 
 class ExitError extends Error {
 	constructor(readonly code: number | string | null | undefined) {
@@ -19,7 +20,7 @@ const REF = { id: 'file-1', name: 'invoice.pdf', mimeType: 'application/pdf', si
 const BYTES = new Uint8Array([0x25, 0xff, 0x00, 0xfe]);
 const UPLOAD = {
 	method: 'PUT',
-	url: 'https://storage.example.com/file-1?signature=secret',
+	url: signedLink('https://storage.example.com'),
 	headers: { 'Content-Type': 'application/pdf', 'Content-Length': '4' },
 	expiresAt: '2030-01-01T00:00:00.000Z',
 };
@@ -113,8 +114,8 @@ describe('files upload', () => {
 		});
 
 		expect(stderr).toContain('Upload of file file-1 failed');
-		expect(stderr).not.toContain('signature');
 		expect(stdout).toBe('');
+		expectNoLink(stderr);
 	});
 
 	it.each([
@@ -180,5 +181,68 @@ describe('files download', () => {
 
 		expect(stderr).toContain("required option '--out <file>' not specified");
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+/** Signed links are secrets: the CLI shows none, on either stream, whether a command works or not. */
+describe('files commands and signed links', () => {
+	// The shape of `fetch`'s errors, which can quote the URL they were for.
+	const fetchError = (): TypeError => {
+		const cause = Object.assign(new TypeError('Invalid URL'), {
+			code: 'ERR_INVALID_URL',
+			input: UPLOAD.url,
+		});
+		return new TypeError(`Failed to parse URL from ${UPLOAD.url}`, { cause });
+	};
+	const brokenOff = (): Response => {
+		const body = new ReadableStream({
+			start: (controller) => controller.error(fetchError()),
+		});
+		return new Response(body, { headers: { 'content-type': 'application/pdf' } });
+	};
+	const refusal = (): Response => {
+		return new Response(`<Error><StringToSign>${UPLOAD.url}</StringToSign></Error>`, {
+			status: 403,
+			statusText: 'Forbidden',
+			headers: { 'content-type': 'application/xml' },
+		});
+	};
+
+	const fails = async (args: string[]): Promise<void> => {
+		await expect(run(args)).rejects.toBeInstanceOf(ExitError);
+		expect(stderr).not.toBe('');
+		expectNoLink(stdout + stderr);
+	};
+
+	it.each([
+		['cannot be reached', () => Promise.reject(fetchError())],
+		['is refused', () => Promise.resolve(refusal())],
+	])('shows no link when the upload link %s', async (_label, put) => {
+		const path = join(directory, 'invoice.pdf');
+		await writeFile(path, BYTES);
+		fetchMock.mockResolvedValueOnce(json({ file: REF, upload: UPLOAD }));
+		fetchMock.mockImplementationOnce(put);
+
+		await fails(['files', 'upload', path, '--team-id', '77']);
+	});
+
+	it.each([
+		['cannot be reached', () => Promise.reject(fetchError())],
+		['breaks off', () => Promise.resolve(brokenOff())],
+		['is refused', () => Promise.resolve(refusal())],
+	])('shows no link and writes nothing when the download %s', async (_label, download) => {
+		fetchMock.mockImplementationOnce(download);
+
+		await fails(['files', 'download', REF.id, '--out', join(directory, 'report.pdf')]);
+
+		await expect(readdir(directory)).resolves.toEqual([]);
+	});
+
+	it('prints the ref only after an upload', async () => {
+		await upload('invoice.pdf');
+
+		expect(stdout).toBe(`${JSON.stringify(REF, null, 2)}\n`);
+		expect(stderr).toBe('');
+		await expect(readdir(directory)).resolves.toEqual(['invoice.pdf']);
 	});
 });
