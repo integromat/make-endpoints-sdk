@@ -1,4 +1,5 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,7 +9,6 @@ import { createProgram } from '../../cli/program.ts';
 import { buildEndpointTools } from '../../lib/tools.ts';
 import { DEFINITIONS } from '../fixtures/endpoint-definitions.ts';
 import { expectNoLink, signedLink } from '../fixtures/signed-link.ts';
-import { stubNetwork } from '../fixtures/stub-network.ts';
 
 class ExitError extends Error {
 	constructor(readonly code: number | string | null | undefined) {
@@ -58,7 +58,7 @@ beforeEach(async () => {
 	stderr = '';
 	directory = await mkdtemp(join(tmpdir(), 'files-command-'));
 	fetchMock.mockReset();
-	stubNetwork(fetchMock);
+	vi.stubGlobal('fetch', fetchMock);
 	vi.stubEnv('MAKE_API_KEY', 'api-key');
 	vi.stubEnv('MAKE_ZONE', 'eu1.make.com');
 	vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
@@ -120,12 +120,12 @@ describe('files upload', () => {
 	});
 
 	it.each([
-		[413, 'The file is larger than your plan allows.'],
-		[429, 'The organization is paused.'],
-	])('reports HTTP %i with the API message and puts nothing', async (status, message) => {
+		[413, 'Your plan takes files up to 5242880 bytes.'],
+		[429, 'A file cannot be created because its organization is paused.'],
+	])('prints the message of HTTP %i, not the name, and puts nothing', async (status, message) => {
 		const path = join(directory, 'invoice.pdf');
 		await writeFile(path, BYTES);
-		fetchMock.mockResolvedValueOnce(json({ message }, status));
+		fetchMock.mockResolvedValueOnce(json({ code: 'XX000', name: 'Internal title', message }, status));
 
 		await expect(run(['files', 'upload', path, '--team-id', '77'])).rejects.toMatchObject({
 			code: 2,
@@ -212,10 +212,10 @@ describe('files download', () => {
 	});
 
 	it.each([
-		[429, 'The organization is paused.'],
+		[429, 'A file cannot be downloaded because its team is paused.'],
 		[503, 'Service unavailable.'],
-	])('reports HTTP %i with the API message and asks once', async (status, message) => {
-		fetchMock.mockResolvedValueOnce(json({ message }, status));
+	])('prints the message of HTTP %i, not the name, and asks once', async (status, message) => {
+		fetchMock.mockResolvedValueOnce(json({ code: 'XX000', name: 'Internal title', message }, status));
 
 		await expect(
 			run(['files', 'download', REF.id, '--out', join(directory, 'report.pdf')]),
@@ -223,6 +223,98 @@ describe('files download', () => {
 
 		expect(stderr).toBe(`Error [${status}]: ${message}\n`);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('prints a rate limit answered in plain text so that it reads', async () => {
+		// HTTP/2 has no reason phrases, so only the status is left.
+		fetchMock.mockResolvedValueOnce(
+			new Response('slow down', { status: 429, headers: { 'content-type': 'text/plain' } }),
+		);
+
+		await expect(
+			run(['files', 'download', REF.id, '--out', join(directory, 'report.pdf')]),
+		).rejects.toMatchObject({ code: 2 });
+
+		expect(stderr).toBe('Error [429]: Too many requests. Try again later.\n');
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	/** The file is billed when it's asked for, so a target that can't take it has to fail first. */
+	describe('to a target that cannot be written', () => {
+		const asksNothing = async (out: string, code: string): Promise<void> => {
+			await expect(run(['files', 'download', REF.id, '--out', out])).rejects.toMatchObject({
+				code: 1,
+			});
+
+			expect(stderr).toContain(code);
+			expect(fetchMock).not.toHaveBeenCalled();
+		};
+
+		it('asks nothing when the directory does not exist', async () => {
+			await asksNothing(join(directory, 'missing', 'report.pdf'), 'ENOENT');
+		});
+
+		it('asks nothing when the target is a directory', async () => {
+			const out = join(directory, 'folder');
+			await mkdir(out);
+
+			await asksNothing(out, 'EISDIR');
+		});
+
+		// Permissions don't stop root.
+		it.skipIf(process.getuid?.() === 0)('asks nothing when the file is read-only', async () => {
+			const out = join(directory, 'report.pdf');
+			await writeFile(out, 'kept');
+			await chmod(out, 0o444);
+
+			await asksNothing(out, 'EACCES');
+
+			await expect(readFile(out, 'utf8')).resolves.toBe('kept');
+		});
+
+		it('asks nothing when the target links into a directory that does not exist', async () => {
+			const out = join(directory, 'link');
+			await symlink(join(directory, 'missing', 'report.pdf'), out);
+
+			await asksNothing(out, 'ENOENT');
+		});
+	});
+
+	it('keeps an existing file as it was when the download fails', async () => {
+		const out = join(directory, 'report.pdf');
+		await writeFile(out, 'an earlier file');
+		fetchMock.mockResolvedValueOnce(json({ message: 'File not found or expired.' }, 404));
+
+		await expect(run(['files', 'download', REF.id, '--out', out])).rejects.toMatchObject({
+			code: 2,
+		});
+
+		await expect(readFile(out, 'utf8')).resolves.toBe('an earlier file');
+	});
+
+	it('has made no file yet while the download runs', async () => {
+		let files: string[] | undefined;
+		fetchMock.mockImplementationOnce(async () => {
+			files = await readdir(directory);
+			return new Response(BYTES, { headers: { 'content-type': 'application/pdf' } });
+		});
+
+		await run(['files', 'download', REF.id, '--out', join(directory, 'report.pdf')]);
+
+		expect(files).toEqual([]);
+	});
+
+	it.skipIf(process.platform === 'win32')('writes to a named pipe a reader waits on', async () => {
+		const out = join(directory, 'pipe');
+		execFileSync('mkfifo', [out]);
+		fetchMock.mockResolvedValueOnce(
+			new Response(BYTES, { headers: { 'content-type': 'application/pdf' } }),
+		);
+		const read = readFile(out);
+
+		await run(['files', 'download', REF.id, '--out', out]);
+
+		expect(new Uint8Array(await read)).toEqual(BYTES);
 	});
 
 	it('needs --out', async () => {

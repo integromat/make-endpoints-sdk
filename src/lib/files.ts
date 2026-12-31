@@ -32,10 +32,14 @@ export type EndpointFiles = {
 	download: (file: Pick<MakeFileRef, 'id'>) => Promise<Uint8Array>;
 };
 
-/** A plain-text error reply leaves `Make.fetch` only the reason phrase, and HTTP/2 has none. */
+/**
+ * A plain-text error reply leaves `Make.fetch` only the reason phrase, and HTTP/2 has none. A rate
+ * limit in front of the API answers that way.
+ */
 const _withMessage = (error: unknown): unknown => {
 	if (error instanceof Error && 'statusCode' in error && !error.message) {
-		error.message = `HTTP ${error.statusCode}`;
+		error.message =
+			error.statusCode === 429 ? 'Too many requests. Try again later.' : `HTTP ${error.statusCode}`;
 	}
 	return error;
 };

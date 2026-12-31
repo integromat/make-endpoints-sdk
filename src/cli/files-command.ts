@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { open, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 
 import type { Command } from 'commander';
@@ -37,6 +38,25 @@ const MIME_TYPES: Record<string, string> = {
 
 const _mimeTypeOf = (path: string): string => {
 	return MIME_TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream';
+};
+
+/**
+ * Throws if `--out` can't be created or written, before the file is asked for, as that's billed. An
+ * existing file keeps its content, and one made for the check is removed at once, so a download
+ * that fails leaves nothing behind.
+ */
+const _assertWritable = async (path: string): Promise<void> => {
+	try {
+		await (await open(path, 'wx')).close();
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+		// Opening and closing a named pipe would end what its reader gets.
+		if ((await stat(path)).isFIFO()) return;
+		// Without `O_TRUNC`. Fails for a directory and for a file that's read-only.
+		await (await open(path, constants.O_WRONLY)).close();
+		return;
+	}
+	await unlink(path);
 };
 
 /**
@@ -97,6 +117,7 @@ export const registerFilesCommands = (program: Command): void => {
 		.requiredOption('--out <file>', 'File to write, overwritten if it exists (required)')
 		.action(async (id: string, options: { out: string }, cmd: Command) => {
 			try {
+				await _assertWritable(options.out);
 				const { make } = await createMakeClient(cmd);
 				const bytes = await downloadFile(new SdkTransport(make), { id });
 				await writeFile(options.out, bytes);

@@ -6,7 +6,6 @@ import { SdkTransport } from '../lib/transport/sdk-transport.ts';
 import type { Transport } from '../lib/transport/transport.ts';
 
 import { expectNoLink, signedLink } from './fixtures/signed-link.ts';
-import { stubNetwork } from './fixtures/stub-network.ts';
 
 const REF = { id: 'file-1', name: 'invoice.pdf', mimeType: 'application/pdf', size: 4 };
 // Not valid UTF-8, so decoding it as text would corrupt it.
@@ -31,6 +30,11 @@ const json = (body: unknown, status = 200): Response => {
 /** The error envelope of the API. `Make.fetch` reports `detail` when there is one. */
 const apiError = (status: number, message: string, detail?: string): Response => {
 	return json({ message, ...(detail ? { detail } : {}) }, status);
+};
+
+/** A refusal of the API, whose `name` is an internal title that isn't to be shown. */
+const refusal = (status: number, message: string): Response => {
+	return json({ code: 'XX000', name: 'Internal title', message }, status);
 };
 
 /** File storage answers errors with XML. */
@@ -67,7 +71,7 @@ const rejectionOf = async (promise: Promise<unknown>): Promise<Error> => {
 
 beforeEach(() => {
 	fetchMock.mockReset();
-	stubNetwork(fetchMock);
+	vi.stubGlobal('fetch', fetchMock);
 });
 
 afterEach(() => {
@@ -190,13 +194,25 @@ describe('files.upload', () => {
 	});
 
 	it.each([
+		[413, 'Your plan takes files up to 5242880 bytes.'],
+		[429, 'A file cannot be created because its organization is paused.'],
+		[429, 'A file cannot be created because its team is paused.'],
+	])('shows the message of HTTP %i, not the name: %s', async (status, message) => {
+		fetchMock.mockResolvedValueOnce(refusal(status, message));
+
+		const error = await rejectionOf(createSdk().files.upload(BYTES, REF));
+
+		expect(error).toMatchObject({ name: 'MakeError', statusCode: status, message });
+		expect(String(error)).not.toContain('Internal title');
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
 		[400, 'Feature flag is disabled', 'Endpoint files are not enabled on this environment.'],
 		[401, 'Access denied.', 'Required scope: endpoint-files:write'],
 		[403, 'Forbidden.', undefined],
 		[404, 'Endpoint files are not available.', undefined],
-		[413, 'The file is larger than your plan allows.', undefined],
 		[422, 'Team 77 does not exist.', undefined],
-		[429, 'The organization is paused.', undefined],
 	])('reports HTTP %i of the create call and puts nothing', async (status, message, detail) => {
 		fetchMock.mockResolvedValueOnce(apiError(status, message, detail));
 
@@ -265,10 +281,22 @@ describe('files.download', () => {
 	});
 
 	it.each([
+		'A file cannot be downloaded because its organization is paused.',
+		'A file cannot be downloaded because its team is paused.',
+	])('shows the message of HTTP 429, not the name: %s', async (message) => {
+		fetchMock.mockResolvedValueOnce(refusal(429, message));
+
+		const error = await rejectionOf(createSdk().files.download(REF));
+
+		expect(error).toMatchObject({ name: 'MakeError', statusCode: 429, message });
+		expect(String(error)).not.toContain('Internal title');
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
 		[400, 'Feature flag is disabled', 'Endpoint files are not enabled on this environment.'],
 		[401, 'Access denied.', 'Required scope: endpoint-files:read'],
 		[404, 'Endpoint files are not available.', undefined],
-		[429, 'The organization is paused.', undefined],
 	])('leaves HTTP %i as the API words it', async (status, message, detail) => {
 		fetchMock.mockResolvedValueOnce(apiError(status, message, detail));
 
@@ -283,25 +311,12 @@ describe('files.download', () => {
 		await expect(createSdk(transport).files.download(REF)).rejects.toThrow('sendRaw');
 	});
 
-	it('rejects with an @makehq/sdk that does not report the response', async () => {
-		// Before 1.8.1, `Make.fetch` ignores `onResponse` and resolves to the decoded body.
-		const fetch = vi.fn().mockResolvedValue('decoded');
-		const make = { fetch } as unknown as Make;
+	it('rejects, not guessing at bytes, when the client reports no response', async () => {
+		const make = { fetch: vi.fn().mockResolvedValue('decoded') } as unknown as Make;
 
 		await expect(createSdk(new SdkTransport(make)).files.download(REF)).rejects.toThrow(
-			'@makehq/sdk 1.8.1 or later',
+			'Could not download the file: the client reported no response.',
 		);
-		// Only the check that sends nothing: the file, which is billed, was never asked for.
-		expect(fetch.mock.calls.map(([url]) => url)).toEqual(['data:,']);
-	});
-
-	it('goes on when the client cannot answer a data URL', async () => {
-		const make = new Make('api-key', 'eu1.make.com');
-		const spy = vi.spyOn(make, 'fetch').mockRejectedValueOnce(new TypeError('Unsupported URL'));
-		fetchMock.mockResolvedValueOnce(bytesResponse());
-
-		await expect(createSdk(new SdkTransport(make)).files.download(REF)).resolves.toEqual(BYTES);
-		expect(spy).toHaveBeenCalledTimes(2);
 	});
 });
 
@@ -313,6 +328,7 @@ describe('a plain-text error of the API', () => {
 		['download', (sdk) => sdk.files.download(REF)],
 	];
 	const statuses = [
+		[429, 'Too Many Requests'],
 		[500, 'Internal Server Error'],
 		[501, 'Not Implemented'],
 		[502, 'Bad Gateway'],
@@ -343,7 +359,8 @@ describe('a plain-text error of the API', () => {
 
 			const error = await rejectionOf(operation(createSdk()));
 
-			expect(error).toMatchObject({ statusCode: status, message: `HTTP ${status}` });
+			const message = status === 429 ? 'Too many requests. Try again later.' : `HTTP ${status}`;
+			expect(error).toMatchObject({ statusCode: status, message });
 		});
 	});
 });

@@ -138,8 +138,8 @@ plan, and is never more than 20 MiB.
 | `Error [400]: Endpoint files are not enabled` or `Error [404]: Endpoint files are not available.` | Make hasn't enabled files. Stop and tell the user. |
 | `Error [404]` or `[403]` from `files get` or `files download`   | The file expired, was never uploaded or belongs to a team the user can't access. Upload it again, or repeat the call that returned it. |
 | `Error: Upload of file ... failed` (exit 1)                     | Run `files upload` again. It creates a new file with a new id.                   |
-| `Error [413]` from `files upload`                               | The file is over the plan's size limit. Tell the user.                           |
-| `Error [429]` from `files upload` or `files download`           | Don't retry at once. If the message says the organization or team is paused, stop and tell the user. |
+| `Error [413]` from `files upload`                               | The file is over the plan's size limit, which the message gives. Tell the user.  |
+| `Error [429]` from `files upload` or `files download`           | If the message says the organization or team is paused, stop and tell the user. Otherwise it's a rate limit: wait, then try again. |
 
 ## Not covered here
 

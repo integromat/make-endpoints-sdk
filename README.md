@@ -153,7 +153,7 @@ await writeFile('./report.pdf', bytes);
 - A file is created in the client's `teamId` and lives 72 hours. A replayed execution can return refs to files that have expired.
 - Downloads and Endpoint file use count as data transfer; uploads are free. The size limit depends on your plan, and is never more than 20 MiB.
 - The API token needs `endpoint-files:write` to upload and `endpoint-files:read` to get or download. `endpoints:run` grants neither.
-- Bytes travel over short-lived links, without your token. `download` follows a redirect to its link through `Make.fetch`, so it needs `@makehq/sdk` 1.8.1 or later, and headers you set on the `Make` client reach the file storage as well. A custom `Transport` needs a `sendRaw` method for it.
+- Bytes travel over short-lived links, without your token. `download` follows a redirect to its link through `Make.fetch`, so headers you set on the `Make` client reach the file storage as well. A custom `Transport` needs a `sendRaw` method for it.
 - Upload and download links are secrets: if you call the files API yourself, never log or store `upload.url` from the create reply, or the link a download redirects to, as anyone who has one can use it until it expires. Node.js itself prints request URLs, signed links included, when `NODE_DEBUG=fetch` or `NODE_DEBUG=undici` is set in your process, and HTTP tracing in your process may record them too.
 - This is tested on Node.js only, not in browsers.
 - Endpoint files aren't enabled everywhere yet. Where they aren't, calls fail with `Endpoint files are not enabled on this environment.` or `Endpoint files are not available.`
@@ -162,7 +162,7 @@ await writeFile('./report.pdf', bytes);
 
 There's no SDK-specific error type. A failing call rejects with whatever the transport throws; for `SdkTransport`, that's the `Make.fetch` rejection. A failed transfer of a file's bytes on upload rejects with a plain `Error`, and a download of a missing or inaccessible file names it in the rejection's message.
 
-Creating a file and downloading one are sent once, even when your `Make` client has retries on (with `@makehq/sdk` older than 1.8.1, an upload follows the client). While your organization or team is paused both fail with HTTP 429, and a file over your plan's size limit fails to upload with HTTP 413; the error's `message` says why.
+Creating a file and downloading one are sent once, even when your `Make` client has retries on. Both fail with HTTP 429 while your organization or team is paused, or when you're rate limited, and a file over your plan's size limit fails to upload with HTTP 413; the error's `message` says which.
 
 ## CLI
 

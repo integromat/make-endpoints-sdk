@@ -5,7 +5,6 @@ import type { AddressInfo, Server } from 'node:net';
 import { createServer as createSocketServer } from 'node:net';
 
 import { Make } from '@makehq/sdk';
-import type { FetchOptions } from '@makehq/sdk';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EndpointsSdk } from '../../lib/endpoints-sdk.ts';
@@ -342,31 +341,6 @@ describe('SdkTransport moving file bytes', () => {
 		expect(error).toMatchObject({ name: 'MakeError', statusCode: 403 });
 		expect(error.message).toContain('HTTP 403');
 		expectNoLink(error);
-	});
-
-	/** `Make` as it was before 1.8.1: no `onResponse`, so bodies only come back decoded. */
-	class MakeWithoutOnResponse extends Make {
-		public override async fetch<T = unknown>(url: string, options?: FetchOptions): Promise<T> {
-			const { onResponse, ...rest } = options ?? {};
-			return super.fetch<T>(url, rest);
-		}
-	}
-
-	it.each([
-		['application/pdf', bytes],
-		['application/octet-stream', bytes],
-		['text/plain', new TextEncoder().encode('plain')],
-		['application/json', new TextEncoder().encode('{ "a": 1 }')],
-		['application/json', new TextEncoder().encode('not json')],
-	])('names the @makehq/sdk version a %s download needs', async (contentType, body) => {
-		Object.assign(stored, { contentType, body });
-
-		const error = await failureOf(createLocalSdk(MakeWithoutOnResponse).files.download(ref));
-
-		expect(error.message).toBe('Downloading files needs @makehq/sdk 1.8.1 or later.');
-		expectNoLink(error);
-		// Nothing was asked of the API, so no link was issued and nothing is billed.
-		expect(apiRequests).toEqual([]);
 	});
 
 	/**
