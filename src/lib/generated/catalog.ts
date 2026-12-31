@@ -71,10 +71,12 @@ import { endpoints as sendinblueEndpoints } from './sendinblue/_catalog.ts';
 import { endpoints as shopifyEndpoints } from './shopify/_catalog.ts';
 import { endpoints as slackEndpoints } from './slack/_catalog.ts';
 import { endpoints as snapchatCampaignManagementEndpoints } from './snapchat-campaign-management/_catalog.ts';
+import { endpoints as snapchatConversionsEndpoints } from './snapchat-conversions/_catalog.ts';
 import { endpoints as storyblokEndpoints } from './storyblok/_catalog.ts';
 import { endpoints as stripeEndpoints } from './stripe/_catalog.ts';
 import { endpoints as tallyEndpoints } from './tally/_catalog.ts';
 import { endpoints as telegramEndpoints } from './telegram/_catalog.ts';
+import { endpoints as tiktokEndpoints } from './tiktok/_catalog.ts';
 import { endpoints as tiktokConversionsEndpoints } from './tiktok-conversions/_catalog.ts';
 import { endpoints as tiktokLeadFormsEndpoints } from './tiktok-lead-forms/_catalog.ts';
 import { endpoints as tiktokReportsEndpoints } from './tiktok-reports/_catalog.ts';
@@ -159,10 +161,12 @@ export const endpoints = (endpointCaller: EndpointCaller) => {
 		shopify: shopifyEndpoints(endpointCaller),
 		slack: slackEndpoints(endpointCaller),
 		snapchatCampaignManagement: snapchatCampaignManagementEndpoints(endpointCaller),
+		snapchatConversions: snapchatConversionsEndpoints(endpointCaller),
 		storyblok: storyblokEndpoints(endpointCaller),
 		stripe: stripeEndpoints(endpointCaller),
 		tally: tallyEndpoints(endpointCaller),
 		telegram: telegramEndpoints(endpointCaller),
+		tiktok: tiktokEndpoints(endpointCaller),
 		tiktokConversions: tiktokConversionsEndpoints(endpointCaller),
 		tiktokLeadForms: tiktokLeadFormsEndpoints(endpointCaller),
 		tiktokReports: tiktokReportsEndpoints(endpointCaller),

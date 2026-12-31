@@ -71,10 +71,12 @@ import { definitions as sendinblueV2Definitions } from './sendinblue/v2/_definit
 import { definitions as shopifyV3Definitions } from './shopify/v3/_definitions.ts';
 import { definitions as slackV4Definitions } from './slack/v4/_definitions.ts';
 import { definitions as snapchatCampaignManagementV1Definitions } from './snapchat-campaign-management/v1/_definitions.ts';
+import { definitions as snapchatConversionsV1Definitions } from './snapchat-conversions/v1/_definitions.ts';
 import { definitions as storyblokV1Definitions } from './storyblok/v1/_definitions.ts';
 import { definitions as stripeV1Definitions } from './stripe/v1/_definitions.ts';
 import { definitions as tallyV1Definitions } from './tally/v1/_definitions.ts';
 import { definitions as telegramV1Definitions } from './telegram/v1/_definitions.ts';
+import { definitions as tiktokV1Definitions } from './tiktok/v1/_definitions.ts';
 import { definitions as tiktokConversionsV1Definitions } from './tiktok-conversions/v1/_definitions.ts';
 import { definitions as tiktokLeadFormsV1Definitions } from './tiktok-lead-forms/v1/_definitions.ts';
 import { definitions as tiktokReportsV1Definitions } from './tiktok-reports/v1/_definitions.ts';
@@ -158,10 +160,12 @@ export const definitions: EndpointDefinition[] = [
 	...shopifyV3Definitions,
 	...slackV4Definitions,
 	...snapchatCampaignManagementV1Definitions,
+	...snapchatConversionsV1Definitions,
 	...storyblokV1Definitions,
 	...stripeV1Definitions,
 	...tallyV1Definitions,
 	...telegramV1Definitions,
+	...tiktokV1Definitions,
 	...tiktokConversionsV1Definitions,
 	...tiktokLeadFormsV1Definitions,
 	...tiktokReportsV1Definitions,
